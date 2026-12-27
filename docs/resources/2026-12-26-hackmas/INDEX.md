@@ -4,6 +4,7 @@ Extracted 2026-12-26 (Step 0a). **Extraction only: no idea chosen, no build plan
 
 | File | Contents |
 |---|---|
+| [updates.md](updates.md) | **read first:** changes since extraction (multiple entries now allowed; Pinecone brief) |
 | [event.md](event.md) | dates, rules, eligibility, form fields, judging signals |
 | [tracks.md](tracks.md) | prizes, minimum bars, partner challenge status |
 | [sponsors/fly-sprites.md](sponsors/fly-sprites.md) | Sprites 1 vs 2, connectors, streaming, public URL and wake, cost |
