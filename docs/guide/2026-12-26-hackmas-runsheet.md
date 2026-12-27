@@ -64,7 +64,7 @@ Re-check the event page daily. Pinecone brief is out (see the pack's `updates.md
 - Free plan: 3 Sprites; $5/month with a card; past $5 the whole month is billed. No org-wide hard cap.
 - Box grant is read/write over the whole account: dedicated demo account, not on the public-facing Sprite.
 - Only services registered on the Sprite restart after sleep.
-- Runtime LLM: Linked Billing needs a paying Claude Platform org; managed OpenRouter looks prepaid; or bring an API key.
+- Runtime model: **Gemini** (user, 12-27), via the built-in connector. Free tier covers text and TTS, not image or music generation; daily caps could break a public demo. See pack `updates.md` §5.
 
 ## Frontend
 - Looks come only from https://www.seesaw.website (user rule). Excluded by the last-3 history rule today: `superstate`, `frank-chimero-v2`, `sol`.
@@ -86,5 +86,5 @@ User: fresh session, `opus` / `max`, paste the Step 0 kickoff. In parallel, crea
 
 ## Open blockers
 - Fly.io account with card and spend alert (user). Blocks Steps 2 and 3.
-- Which model key the deployed agent will use (user; needed by the architect).
+- Gemini API key: user creates it in AI Studio and enters it only in the Fly connector. At deploy, check the free-tier daily limits and decide on a $5 prepay.
 - Frontend decision above (needed before Step 1.5).

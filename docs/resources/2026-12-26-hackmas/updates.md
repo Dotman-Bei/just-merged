@@ -17,3 +17,19 @@ No Box, Deepgram or WorkOS brief seen on the event page at this check. Re-check 
 
 ## 4. Unchanged
 Deadline, qualifying connector rule, main prize amounts and partner prize list match `event.md` and `tracks.md`.
+
+## 5. Runtime model: Gemini (user decision, 2026-12-27)
+Checked 2026-12-27. Sources: https://fly.io/sprites/ecosystem.md (Google Gemini entry) · https://aistudio.google.com/docs/pricing · https://aistudio.google.com/docs/rate-limits
+
+**Connector**
+- Built in, uses the user's own Gemini API key; usage follows that project's billing and quotas.
+- Forwards only generation, streaming, token counting, model listing and decision creation. Request bodies up to 32 MB.
+- **Not forwarded:** the Files API. Embedding and Live (WebSocket) calls are not on the forwarded list, so plan without them. For Pinecone, use Pinecone's hosted embedding, not Gemini Embedding.
+
+**Free tier**
+- Free for text models including `gemini-3.8-flash` and `gemini-3.5-flash-lite`, and for TTS models including `gemini-3.8-flash-tts`.
+- **Not free:** image generation (Nano Banana, about $0.034 per 1K image on paid), music (Lyria), and the top reasoning models.
+- Content sent on the free tier is used to improve Google's products. The demo must say so if it accepts visitor input.
+- Daily request limits exist per project and reset at midnight Pacific. Per-model text limits are shown only inside AI Studio (**gap**). Paid Tier 1 starts with a prepay, usually $5.
+
+**Untested (check on a Sprite before designing around them):** TTS audio output and inline audio input through the gateway.
