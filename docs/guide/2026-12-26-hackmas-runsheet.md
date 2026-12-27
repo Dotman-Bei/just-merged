@@ -13,7 +13,7 @@ Guide seat: `claude-sonnet-5-6`, effort `high` (user-set). Opened 2026-12-26.
 - **Submission needs:** name, email, agent name, 1-2 sentence description, connectors used, public GitHub repo, public demo URL, link to a social post tagging @flydotio. Video does not affect score.
 
 ## Project repo
-`Dotman-Bei/flyio-hackmas-2026` (private), created by the guide 2026-12-26.
+`Dotman-Bei/just-merged` (private), created by the guide 2026-12-26 as `flyio-hackmas-2026`, renamed by Step 0 on 12-27. The local folder keeps the old name.
 Local: `C:\Users\bamig\Documents\VIBE CODE\Hackathons\flyio-hackmas-2026`
 Flip to public only at submission (consent-gated).
 
@@ -48,6 +48,13 @@ Builder skills: Solidity/DeFi, TypeScript/React, Python/ML.
 - **Risk appetite:** `novel-wow` (recommended; user may override). No weighted criteria, taste-based prizes, sweater clones already public on day one. Guardrail: one demo path, 2-3 connectors at most.
 - **Sponsor depth:** deep: Sprites + connectors (incl. managed OpenRouter, Claude Linked Billing), Box, Deepgram, Pinecone. Lighter: WorkOS.
 
+## Project (from Step 0)
+**Just Merged:** a 24-hour Vegas wedding chapel that merges two conflicting versions of a Box document. Brief: `docs/idea-forge/2026-12-27-just-merged-brief.md`.
+Connectors: Box, Gemini, Deepgram. Two Sprites (public `chapel`, private `registry`), one spare.
+**Calendar fit (guide, 12-27 22:45):** fits if the Fly account exists on the morning of Dec 28 and the Sprite plumbing is proven first. It is all untested on a Sprite.
+**Cut order if behind:** Pinecone (not approved), demo video, morning wedding column, drive-thru window. Never cut: the merge and its line count, speak-now with tap fallback, filing into Box.
+**Pinecone:** not approved. Guide recommends revisiting Dec 30 evening, after the core is deployed.
+
 ## Calendar targets (WAT)
 Revised 2026-12-27 22:00, about a day behind the first plan.
 Dec 27 night: 0, and user creates the Fly account. Dec 28: 1, preflight, 1.5. Dec 29-30: Step 2. Dec 31: deploy, demo, post, submit. Jan 1: buffer only.
@@ -74,7 +81,7 @@ Re-check the event page daily. Pinecone brief is out (see the pack's `updates.md
 | Step | Status | Artifact | Verified | Seat |
 |---|---|---|---|---|
 | 0a | done | `docs/resources/2026-12-26-hackmas/`, tollgate report (c1e99bf) | guide reviewed 12-27: pushed, partner files present, prizes and deadline match the live page; one rule change recorded in `updates.md` | `claude-opus-5-6`, `high` |
-| 0 | pending | | | |
+| 0 | done | `docs/idea-forge/2026-12-27-just-merged-brief.md` (baa07a0) | guide reviewed 12-27: pushed, all required fields present, repo renamed, kickoff block matches the template | `opus` / `max` as kickoff (model id not reported to guide) |
 | 1 | pending | | | |
 | 1.5 | pending | | | |
 | 2 | pending | | | |
@@ -82,7 +89,7 @@ Re-check the event page daily. Pinecone brief is out (see the pack's `updates.md
 | 3 | pending | | | |
 
 ## Next action
-User: fresh session, `opus` / `max`, paste the Step 0 kickoff. In parallel, create the Fly.io account.
+User: fresh session, `opus` / `xhigh`, paste the Step 1 kickoff (guide's version, with frontend, build order, sound and Gemini-guard lines). In parallel, create the Fly.io account. Then back to the guide to verify and get the preflight and Step 1.5 kickoffs.
 
 ## Open blockers
 - Fly.io account with card and spend alert (user). Blocks Steps 2 and 3.
