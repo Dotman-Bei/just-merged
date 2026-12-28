@@ -89,9 +89,9 @@ Re-check the event page daily. Pinecone brief is out (see the pack's `updates.md
 | 3 | pending | | | |
 
 ## Next action
-User: fresh session, `opus` / `xhigh`, paste the Step 1 kickoff (guide's version, with frontend, build order, sound and Gemini-guard lines). In parallel, create the Fly.io account. Then back to the guide to verify and get the preflight and Step 1.5 kickoffs.
+Step 1 is running (architect). When it commits, back to the guide to verify and get the preflight and Step 1.5 kickoffs. Fly.io account, card and $5 spend alert: done 12-28 (tollgate C1 PASS).
 
 ## Open blockers
-- Fly.io account with card and spend alert (user). Blocks Steps 2 and 3.
+- Connector accounts and keys (user): dedicated Box demo account, Deepgram key, Gemini key; add the three connectors in the Fly dashboard with no Sprite access yet.
 - Gemini API key: user creates it in AI Studio and enters it only in the Fly connector. At deploy, check the free-tier daily limits and decide on a $5 prepay.
 - Frontend decision above (needed before Step 1.5).
