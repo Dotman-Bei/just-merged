@@ -18,6 +18,7 @@ All the files and people in the demo are made up.
 - **Accounts for every line.** The certificate shows where each line of both files went, including the ones you turned down. If the count is off by one, there is no wedding.
 - **Files the result in Box.** The page shows a stamp only after Box confirms both documents.
 - **Works while nobody is watching.** Every morning at 08:00 Pacific the agent looks for couples booked in Box, turns away the ones that fail the blood test, marries the ones with no conflict, and leaves the ones with a conflict waiting for the owner.
+- **A wedding column.** The agent writes a one-line society notice for each couple it marries. Code refuses any name or number that isn't true.
 - **Safe by construction.** The public server has no access to Box at all. It can only ask the private one for a health check, for the public wedding list, or to repeat a wedding, and the private one checks everything again from the originals before it files anything.
 
 ## Quickstart
