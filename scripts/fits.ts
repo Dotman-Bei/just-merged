@@ -9,6 +9,10 @@ export const CHAPEL = "http://localhost:5180";
 export const OWNER = "http://localhost:5190";
 export const SIZES = { desktop: { width: 1440, height: 900 }, mobile: { width: 360, height: 740 } } as const;
 export type Size = keyof typeof SIZES;
+/** Phones as people hold them: with the browser's bars showing, and without. */
+const PHONES = { "short phone": { width: 390, height: 660 }, "tall phone": { width: 390, height: 844 } } as const;
+const WINDOWS = { ...SIZES, ...PHONES };
+type Window = keyof typeof WINDOWS;
 
 /** What the reference wants in the first 900 pixels of an objection. */
 const MUST_FIT = {
@@ -35,6 +39,38 @@ const bottoms = (page: Page): Promise<[string, number][]> =>
 export async function tooLow(page: Page): Promise<string[]> {
   const { height } = SIZES.desktop;
   return (await bottoms(page)).filter(([, end]) => end > height).map(([part, end]) => `${part} ends at ${end}px, below ${height}px`);
+}
+
+/** Whether hold-to-speak and its notice are whole and uncovered, where the page is now and at its top. */
+const outOfSight = (page: Page): Promise<string[]> =>
+  page.evaluate(() => {
+    const wrong: string[] = [];
+    const now = scrollY;
+    for (const at of [now, 0]) {
+      scrollTo(0, at);
+      for (const [part, selector] of [["hold-to-speak", ".speak-button"], ["the recording notice", ".speak-notice"]] as const) {
+        const element = document.querySelector(selector);
+        const { top = Infinity, bottom = Infinity, left = 0, width = 0 } = element?.getBoundingClientRect() ?? {};
+        const covered = [top + 3, bottom - 3].some((y) => !element?.contains(document.elementFromPoint(left + width / 2, y)));
+        if (top < 0 || bottom > innerHeight || covered) {
+          wrong.push(`${part} runs from ${Math.round(top)}px to ${Math.round(bottom)}px, scrolled to ${Math.round(at)}px in a window ${innerHeight}px high`);
+        }
+      }
+    }
+    scrollTo(0, now);
+    return wrong;
+  });
+
+/** The same, in a window the size of each phone. */
+export async function offPhone(page: Page): Promise<string[]> {
+  const was = page.viewportSize();
+  const wrong: string[] = [];
+  for (const phone of Object.values(PHONES)) {
+    await page.setViewportSize(phone);
+    wrong.push(...(await outOfSight(page)));
+  }
+  if (was) await page.setViewportSize(was);
+  return wrong;
 }
 
 export const tooWide = (page: Page): Promise<number> => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
@@ -64,6 +100,10 @@ const GOSSIP =
   " Honey, one of them was up past midnight changing that, and the whole folder has talked about nothing else since." +
   " Somebody has to choose, and the punch bowl can't, so it had better be you there in the front row.";
 const spoken = (line: string, length: number): string => (length <= line.length ? line : (line + GOSSIP).slice(0, length - 1).trimEnd().padEnd(length, "!"));
+
+/** The longest a visitor could make things on a phone: a pasted paragraph on each side, and six seconds of fast talking. */
+const PASTED = GOSSIP.repeat(3);
+const TALK = { heard: "well I think the first one is right but then again my cousin said the other one and she is never wrong about dinner so I really could not tell you", choice: null };
 
 /** The fewest pixels between the ink of the last digit and the ink of the "%", looking along every row. */
 const percentGap = (page: Page): Promise<number> =>
@@ -100,17 +140,19 @@ const wordsOnBurst = (page: Page): Promise<{ off: number; share: number }> =>
   });
 
 /** One wedding up to its last objection, with Dot's lines made `length` characters long. */
-async function attend(browser: Browser, size: Size, url: string, length: number, ends: Map<string, number>, problems: string[]): Promise<void> {
-  const context = await browser.newContext({ viewport: SIZES[size], reducedMotion: "reduce" });
+async function attend(browser: Browser, size: Window, url: string, length: number, ends: Map<string, number>, problems: string[]): Promise<void> {
+  const context = await browser.newContext({ viewport: WINDOWS[size], reducedMotion: "reduce" });
   const page = await context.newPage();
   page.setDefaultTimeout(15_000);
   const lines = length === 0 ? "stock lines" : `${length} characters`;
   const wrong = (what: string): number => problems.push(`${size}, ${new URL(url).pathname}, ${lines}: ${what}`);
+  const longest = size in PHONES && length === MAX_LINE;
   const press = (name: string | RegExp): Promise<void> => page.getByRole("button", { name }).first().click();
   const look = async (when: string): Promise<void> => {
     const extra = await tooWide(page);
     if (extra > 0) wrong(`${when} scrolls sideways by ${extra}px`);
-    if (size === "mobile" || !when.startsWith("objection")) return;
+    if (!when.startsWith("objection")) return;
+    if (size !== "desktop") return void (await outOfSight(page)).forEach((part) => wrong(`${when}: ${part}`));
     for (const low of await tooLow(page)) wrong(`${when}: ${low}`);
     for (const [part, end] of await bottoms(page)) ends.set(`${lines}: ${part}`, Math.max(end, ends.get(`${lines}: ${part}`) ?? 0));
   };
@@ -118,8 +160,10 @@ async function attend(browser: Browser, size: Size, url: string, length: number,
     const response = await route.fetch();
     const view = (await response.json()) as CeremonyView;
     for (const [slot, line] of Object.entries(view.script.lines)) if (/^(objection|reply)-/.test(slot)) line.text = spoken(line.text, length);
+    if (longest) for (const objection of view.objections) Object.assign(objection, { olderText: objection.olderText + PASTED, newerText: objection.newerText + PASTED });
     await route.fulfill({ response, json: view });
   });
+  if (longest) await context.route("**/api/answer*", (route) => route.fulfill({ json: TALK }));
   try {
     await page.goto(url, { waitUntil: "networkidle" });
     await press("Start the ceremony");
@@ -129,6 +173,8 @@ async function attend(browser: Browser, size: Size, url: string, length: number,
     if (length === 0 && gap < 2) wrong(`the % is ${gap}px from its number`);
     await press("On to the vows");
     await press("Any objections?");
+    await page.locator(".speak-notice").waitFor();
+    await look("objection 1, before the first press");
     await page.getByRole("button", { name: "Hold to speak" }).hover();
     await page.mouse.down();
     await page.getByText("Listening", { exact: true }).waitFor();
@@ -159,7 +205,8 @@ if (isMain(import.meta.url)) {
     const { waiting } = (await (await fetch(`${OWNER}/api/waiting`)).json()) as { waiting: { id: string }[] };
     const urls = [`${CHAPEL}/wedding/potluck`, `${CHAPEL}/wedding/cabin`, ...waiting.map(({ id }) => `${OWNER}/wedding/${id}`)];
     for (const length of LENGTHS) {
-      await Promise.all((Object.keys(SIZES) as Size[]).flatMap((size) => urls.map((url) => attend(browser, size, url, length, ends, problems))));
+      const sizes = (Object.keys(WINDOWS) as Window[]).filter((size) => size in SIZES || length === 0 || length === MAX_LINE);
+      await Promise.all(sizes.flatMap((size) => urls.map((url) => attend(browser, size, url, length, ends, problems))));
     }
   });
   for (const [part, end] of ends) console.log(`${part} ends at ${end}px`);

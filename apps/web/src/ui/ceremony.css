@@ -126,3 +126,20 @@
   .filing-done { grid-template-columns: 1fr; justify-items: center; text-align: center; }
   .just-merged { width: 70vw; }
 }
+
+/* On a phone, hold-to-speak and its notice stay at the bottom of the window through an objection, however long the lines are. */
+@media (max-width: 760px) and (min-height: 560px) {
+  html:has(.answer) { scroll-padding-bottom: 240px; }
+  .ceremony:has(.answer) .stage { gap: 10px; min-height: 0; padding-block: 24px 58px; }
+  .ceremony:has(.answer) .dot-says { gap: 12px; }
+  .ceremony:has(.answer) .stage-dot { bottom: -10px; width: 84px; }
+  .ceremony:has(.answer) .booth { display: contents; }
+  .ceremony:has(.answer) .choices { gap: 10px; margin: 14px var(--edge) 28px; }
+  .ceremony:has(.answer) :is(.choice-older, .choice-newer) { gap: 6px; padding: 14px 32px; }
+  .answer { position: sticky; bottom: 0; z-index: 2; gap: 10px; margin: 0; padding: 12px var(--edge); background: var(--yellow); }
+  .answer > .wavy:disabled { display: none; }
+  .speak { align-items: center; gap: 14px; }
+  .speak-button { width: 136px; }
+  .speak-words .big { font-size: 17px; }
+  .speak-notice { margin-top: 6px; font-size: 14px; line-height: 1.3; }
+}

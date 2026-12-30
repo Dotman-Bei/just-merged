@@ -2,7 +2,7 @@ import { mkdirSync } from "node:fs";
 import { setTimeout as sleep } from "node:timers/promises";
 import type { Browser, Page } from "playwright-core";
 import { RECORDING_NOTICE } from "../apps/web/src/data/notices.ts";
-import { CHAPEL, inChrome, OWNER, type Size, SIZES, tooLow, tooWide } from "./fits.ts";
+import { CHAPEL, inChrome, offPhone, OWNER, type Size, SIZES, tooLow, tooWide } from "./fits.ts";
 
 const INTO = "docs/design/build";
 
@@ -41,7 +41,7 @@ const wedding: Walk = async ({ page, go, press, shot }) => {
   await page.mouse.up();
   await page.getByText(/^Heard/).waitFor();
   await shot("wedding-heard");
-  while (await page.getByRole("button", { name: /^Next objection|^That settles it/ }).isVisible()) {
+  while (await page.locator(".answer").isVisible()) {
     const older = page.getByRole("button", { name: /Keep the older/ });
     if (await older.count()) await older.first().click();
     else await press(/^Next objection|^That settles it/);
@@ -98,8 +98,8 @@ async function take(browser: Browser, size: Size, walk: Walk, problems: string[]
         await sleep(200);
         const extra = await tooWide(page);
         if (extra > 0) problems.push(`${size}: ${name} scrolls sideways by ${extra}px`);
-        if (size === "desktop" && (await page.locator(".speak-button").isVisible())) {
-          for (const low of await tooLow(page)) problems.push(`${size}: ${name}: ${low}`);
+        if (await page.locator(".speak-button").isVisible()) {
+          for (const low of await (size === "desktop" ? tooLow(page) : offPhone(page))) problems.push(`${size}: ${name}: ${low}`);
         }
         await page.screenshot({ path: `${INTO}/${name}-${size}.png`, fullPage: true });
       },
