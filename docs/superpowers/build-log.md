@@ -42,6 +42,7 @@ One row per dispatch. The orchestrator re-runs every gate itself, compares each 
 | scaffold-proof:5 | human gate | - | - | - | passed: gates P1 to P6 in the gate ledger | none, no files |
 | scaffold-proof:6 | human gate | - | - | - | passed: gates P7 to P9; `npm run proof -- check` run again by the orchestrator | f094527 |
 | release:4 | human gate | - | - | - | passed: gate C1, LIVE CHECK: PASS (note 14) | be3ec69 |
+| release:6 | human gate | - | - | - | passed: gate C3, before the cut gate, so the drive-thru and the wedding column go ahead | 165b569 |
 
 ## Notes
 
