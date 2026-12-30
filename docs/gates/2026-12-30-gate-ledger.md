@@ -58,8 +58,8 @@ Times are WAT.
 | C8 | Check the scheduled run (`release:10`) | A | Chrome, `npm run live -- scheduled` | nothing | None. Never start this run by hand | Jan 1, from 17:10 | **done 12-30, one day changed**: today's 17:00 run is the proof instead of January 1. See `scheduled-run.md` |
 | C9 | Make the repo public (`release:11`) | A, with its own yes | secret scan, `git push`, `gh repo edit` | answers the question in the plan | **Can't be fully undone.** The code, `docs/` and the history become visible | Jan 1, after C8 | **done 12-30**: the repo is public |
 | C10 | Publish the post (`release:12`) | B, with its own yes | Chrome, or the user posts by hand | signs in to the network and says yes to the final text | **Public**, from the user's own account | after C9 | **done 12-31**: https://x.com/Heisbei02/status/2138415042353643705 |
-| C11 | Fill in the form (`release:13` step 2) | B | Chrome | types their own name and email address | None until it is submitted | after C10 | pending |
-| C12 | Submit the form (`release:13` step 2) | C | none | presses **Submit** | Final | Jan 1, before 22:00. Deadline Jan 2, 08:59 | pending |
+| C11 | Fill in the form (`release:13` step 2) | B | Chrome | types their own name and email address | None until it is submitted | after C10 | **done 12-31** |
+| C12 | Submit the form (`release:13` step 2) | C | none | presses **Submit** | Final | Jan 1, before 22:00. Deadline Jan 2, 08:59 | **done 12-31**: the form says "Your response has been recorded." |
 
 ## Notes
 
@@ -107,3 +107,4 @@ Times are WAT.
 | 2026-12-30 23:47 | C9 | Secret scan rerun on every commit, `demo/` included: no keys, tokens or private keys, and `.env` was never committed. Waiting for the user's yes before the repo becomes public |
 | 2026-12-30 23:58 | C9 | The user said yes, after two folders were taken out: `docs/guide` and `docs/idea-forge` were copied to a private folder on this computer, compared, removed and pushed (cde9f51). History was not rewritten, so older commits still hold them. The secret scan was rerun on all commits and found nothing. GitHub says PUBLIC, and the README and every link in it open in a signed-out browser. The post's address is still a placeholder until C10 |
 | 2026-12-31 00:20 | C10 | The user asked for a longer, more technical post in place of the approved short one, had it shortened, and said yes to the final text, the video and the account @Heisbei02. The concierge typed the text into X; Chrome could not attach the video, so the user attached it and pressed Post. The published text was read back and matches, with a 57-second video and the handles of Fly.io, Box, Google AI Developers and Deepgram. X's public embed service returns the post without a sign-in |
+| 2026-12-31 00:29 | C11, C12 | The concierge opened the chapel, the repo and the Box folder signed out and filled in the form from the approved text. The user typed the personal fields and pressed Submit. The confirmation page says "Your response has been recorded." The time is when it was recorded here, a little after the form was sent |

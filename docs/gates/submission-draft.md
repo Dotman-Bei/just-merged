@@ -38,4 +38,4 @@ The form has no field for choosing a prize. We aim for the Grand Prize, the Ugli
 | scheduled-run | `docs/gates/scheduled-run.md`: the December 30 run, which replaced the planned January 1 check |
 | post-url | release plan, Task 12 |
 
-Submitted: not yet
+Submitted: 2026-12-31 00:29 WAT
