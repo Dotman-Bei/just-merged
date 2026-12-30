@@ -123,7 +123,7 @@ Steps: **Blood test → Vows → Objections → Pronounced → Filed** (lobby an
 
 ### 5.1 "Speak now"
 - Hold to record for up to 6 seconds, or tap a line. Tapping always works.
-- The clip goes to Deepgram `nova-3` with the words that differ as repeated `keyterm` parameters, and `redact_usage=true` because those words can come from a visitor's text.
+- The clip goes to Deepgram `nova-3` with the words that differ as repeated `keyterm` parameters, `redact_usage=true` because those words can come from a visitor's text, and `mip_opt_out=true` because without it Deepgram may store the clip to train its models.
 - Code, not Gemini, matches the transcript to older, newer or both, using only words that appear in one of the two lines and not the other. Number words match digits, so "seven thirty" is 7:30 and "six" is 6:00.
 - The page shows what was heard and what it chose. If the words fit neither line, or both lines, it asks again or offers a tap. It never guesses.
 

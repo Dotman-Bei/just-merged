@@ -1,7 +1,7 @@
 # Scaffold and Connector Proof Implementation Plan
 
 **Goal:** Set up the repo, then prove on two real Sprites that every connector, the one private call between Sprites, and Box sharing work, before anything is built on them.
-**Architecture:** One npm-workspaces repo in strict TypeScript. Small connector clients that go through Fly's gateway, so no key is ever in the code. Scripts drive `flyctl` from this computer; every script is tested against a fake `flyctl`, and only the two last tasks touch real Sprites.
+**Architecture:** One npm-workspaces repo in strict TypeScript. Small connector clients that go through Fly's gateway, so no key is ever in the code. Scripts drive `flyctl` from this computer; every script is tested against a fake `flyctl`, and only Tasks 5 and 6 touch real Sprites.
 **Tech Stack:** Node 22.12+, npm 10, TypeScript 7.1.2, Vitest 5.1.2, tsx 4.23.18, esbuild 0.28.2, Vite 8.4.6, flyctl 0.5.39+
 **Source spec:** docs/superpowers/specs/2026-12-30-just-merged-design.md
 
@@ -1677,3 +1677,115 @@ Expected: CONNECTOR PROOF: PASS
 
 The orchestrator re-runs the gate, checks that only the files listed above changed, and commits them with this message.
 Message: `docs: record the connector proof`
+
+
+### Task 7: Keep requests out of Deepgram's training data
+
+**Files:**
+- Modify: `packages/shared/src/deepgram.ts`
+- Test:   `packages/shared/test/services.test.ts`
+
+**Depends on:** Task 2
+**Effort:** low
+**Model tier:** standard
+
+The app promises that recordings are not kept. Deepgram may store a request to train its models unless it carries `mip_opt_out=true`; with it, the request is kept only as long as it takes to answer. This is separate from `redact_usage`, so `listen` sends both. `speak` opts out too, because in the drive-thru Dot's spoken lines come from a visitor's text. No exported name or signature changes.
+
+Run this before Task 6 and before the first deploy, so that no recording is ever sent without it.
+
+- [ ] **Step 1: Extend the tests**
+
+In `packages/shared/test/services.test.ts`:
+
+Replace
+
+```ts
+    expect(calls[0]?.url).toBe("http://d/v1/speak?model=aura-2-janus-en");
+```
+
+with
+
+```ts
+    expect(calls[0]?.url).toBe("http://d/v1/speak?model=aura-2-janus-en&mip_opt_out=true");
+```
+
+Replace
+
+```ts
+  it("listens with repeated hints and keeps them out of usage records", async () => {
+```
+
+with
+
+```ts
+  it("listens with repeated hints, and keeps them out of usage records and training", async () => {
+```
+
+Replace
+
+```ts
+    expect(url.searchParams.get("redact_usage")).toBe("true");
+```
+
+with
+
+```ts
+    expect(url.searchParams.get("redact_usage")).toBe("true");
+    expect(url.searchParams.get("mip_opt_out")).toBe("true");
+```
+
+- [ ] **Step 2: Run to confirm it fails**
+
+Run: `npm run gate -- packages/shared/test/services.test.ts`
+Expected: FAIL — both Deepgram tests, because neither request carries `mip_opt_out`
+
+- [ ] **Step 3: Change `packages/shared/src/deepgram.ts`**
+
+In `packages/shared/src/deepgram.ts`:
+
+Replace
+
+```ts
+export class Deepgram implements Voice, Ears {
+```
+
+with
+
+```ts
+// Every request sends mip_opt_out=true. Without it, Deepgram may store the request to train its models.
+export class Deepgram implements Voice, Ears {
+```
+
+Replace
+
+```ts
+      `v1/speak?model=${VOICE_MODEL}`,
+```
+
+with
+
+```ts
+      `v1/speak?model=${VOICE_MODEL}&mip_opt_out=true`,
+```
+
+Replace
+
+```ts
+    const query = new URLSearchParams({ model: "nova-3", language: "en", redact_usage: "true" });
+```
+
+with
+
+```ts
+    const query = new URLSearchParams({ model: "nova-3", language: "en", redact_usage: "true", mip_opt_out: "true" });
+```
+
+- [ ] **Step 4: Run to confirm it passes**
+
+Run: `npm run gate -- packages/shared/test/services.test.ts`
+Expected: PASS
+
+- [ ] **Step 5: Commit (kernel-performed — no agent runs this)**
+
+The orchestrator re-runs the gate, checks that only the files listed above changed, and commits them with this message.
+Message: `fix: opt out of training on every Deepgram request`

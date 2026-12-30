@@ -288,6 +288,36 @@
       "status": "pending"
     },
     {
+      "id": "scaffold-proof:7",
+      "subsystem": "scaffold-proof",
+      "title": "Keep requests out of Deepgram's training data",
+      "plan": "docs/superpowers/plans/2026-12-30-scaffold-proof.md",
+      "depends_on": [
+        "scaffold-proof:2"
+      ],
+      "effort": "low",
+      "model_tier": "standard",
+      "files": {
+        "create": [],
+        "modify": [
+          "packages/shared/src/deepgram.ts"
+        ],
+        "test": [
+          "packages/shared/test/services.test.ts"
+        ]
+      },
+      "provides": [],
+      "requires": [],
+      "gate": {
+        "run": "npm run gate -- packages/shared/test/services.test.ts",
+        "expect": "PASS"
+      },
+      "commit": "fix: opt out of training on every Deepgram request",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
       "id": "merge:1",
       "subsystem": "merge",
       "title": "Words and lines",
