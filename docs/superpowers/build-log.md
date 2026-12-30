@@ -25,6 +25,10 @@ One row per dispatch. The orchestrator re-runs every gate itself, compares each 
 | registry:1 | top | opus | claude-opus-5-6 | high, high | first try, matches the plan | c837cac |
 | frontend-data:1 | standard | sonnet | claude-sonnet-5-6 | medium, high | first try, matches the plan | b40a4d4 |
 | chapel:1 | top | opus | claude-opus-5-6 | high, high | first try, matches the plan (note 4) | e013a15 |
+| registry:2 | top | opus | claude-opus-5-6 | high, high | first try, matches the plan (note 5) | 3eda713 |
+| chapel:2 | standard | sonnet | claude-sonnet-5-6 | low, high | first try, matches the plan | 6f9b80a |
+| frontend-data:2 | standard | sonnet | claude-sonnet-5-6 | medium, high | first try, matches the plan | f24d23b |
+| frontend-data:3 | fast | haiku | claude-haiku-5-5 | low, low | first try, matches the plan | 7f66291 |
 
 ## Notes
 
@@ -32,3 +36,4 @@ One row per dispatch. The orchestrator re-runs every gate itself, compares each 
 2. `readDocx` limits a file's packed size, not its unpacked size. Left as planned: it only reads files from the Box demo account. Visitors paste text and can't upload a file.
 3. If proof check 4 fails, up to 200 characters of raw output go into `docs/gates/connector-proof.md`. Read the report before committing it. If a `flyctl` command fails partway, the run stops without writing a report, so keep the console output.
 4. Vitest fails with "failed to find the runner" when the shell's folder starts with a lowercase `c:`. Change to the same folder with an uppercase `C:` and run it again.
+5. If Gemini or Deepgram is down when the daily run prepares a waiting couple, its stock or silent lines are saved and never retried. Before the owner settles the gift swap couple (gate C4), check that Dot speaks. If she doesn't, delete that couple's folder in the registry's scripts folder and run the daily job again, but never between 09:00 and 17:00 WAT on January 1.
