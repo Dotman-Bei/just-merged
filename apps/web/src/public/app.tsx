@@ -1,12 +1,16 @@
 import { Link, Route, Routes } from "react-router";
 import { useTitle, WAVY } from "../ui/parts.tsx";
 import { type NavItem, Shell } from "../ui/shell.tsx";
+import { DriveThruPage } from "./drive-thru.tsx";
 import { Lobby } from "./lobby.tsx";
 import { CertificatePage, RegistryPage } from "./registry.tsx";
 import { WeddingPage } from "./wedding.tsx";
 
-const LEFT: NavItem[] = [{ to: "/", label: "Lobby" }];
-const RIGHT: NavItem[] = [{ to: "/registry", label: "Registry" }];
+const LEFT: NavItem[] = [
+  { to: "/", label: "Lobby" },
+  { to: "/registry", label: "Registry" },
+];
+const RIGHT: NavItem[] = [{ to: "/drive-thru", label: "Drive-thru" }];
 
 function Lost() {
   useTitle("Wrong door");
@@ -28,6 +32,7 @@ export const App = () => (
       <Route path="/wedding/:coupleId" element={<WeddingPage />} />
       <Route path="/registry" element={<RegistryPage />} />
       <Route path="/registry/:id" element={<CertificatePage />} />
+      <Route path="/drive-thru" element={<DriveThruPage />} />
       <Route path="*" element={<Lost />} />
     </Routes>
   </Shell>

@@ -84,6 +84,11 @@ export function Lobby() {
           <Waiting status={couples.status} what="the couples" reload={couples.reload} />
         )}
         <Notice>{FICTION_NOTICE}</Notice>
+        <div className="actions actions-center">
+          <Link className={WAVY} to="/drive-thru">
+            Bring your own to the drive-thru
+          </Link>
+        </div>
       </section>
 
       <section className="band sampler">

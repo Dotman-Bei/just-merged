@@ -95,3 +95,22 @@ main > .band:last-child { border-bottom: 0; }
   .entry .plate { justify-self: start; }
   .tally .mono { font-size: 11px; overflow-wrap: anywhere; }
 }
+
+/* The drive-thru window. */
+.window { overflow: clip; }
+.window-dot { position: absolute; top: 26px; left: 3vw; width: 13vw; max-width: 190px; transform: rotate(-7deg); }
+.window form { max-width: 1240px; margin: 40px auto 0; }
+.window-boxes { display: grid; grid-template-columns: 1fr 1fr; gap: 28px var(--gap); text-align: left; }
+.window-box { display: grid; justify-items: start; }
+.window-box .plate { z-index: 1; margin: 0 0 -20px 22px; padding: 12px 18px; font-size: clamp(18px, 1.9vw, 27px); line-height: 1; letter-spacing: -0.03em; text-transform: uppercase; }
+.window-box textarea { width: 100%; padding: 38px 24px 20px; font: 400 18px/1.45 var(--plain); color: var(--ink); background: var(--cream); border: var(--rule); border-radius: var(--round); resize: vertical; }
+.window-box textarea::placeholder { color: #55522f; opacity: 1; }
+.window-box > .mono { margin-top: 10px; }
+.window-over { padding: 2px 8px; color: var(--yellow); background: var(--ink); }
+.window-send { display: flex; align-items: center; justify-content: center; gap: 18px 32px; margin-top: 32px; text-align: left; }
+.window-send p { max-width: 34em; font-size: 16px; }
+@media (max-width: 760px) {
+  .window-dot { display: none; }
+  .window-boxes { grid-template-columns: 1fr; }
+  .window-send { flex-direction: column; }
+}
