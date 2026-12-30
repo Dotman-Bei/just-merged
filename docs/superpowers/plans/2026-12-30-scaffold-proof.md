@@ -825,7 +825,7 @@ Message: `feat: add the Gemini, Deepgram and Box clients`
 **Depends on:** Task 1
 **Effort:** medium
 **Model tier:** top
-**Provides:** `scripts/config: const LIMITS: { readonly registry: { readonly FRESH_PER_DAY: "40" }; readonly chapel: { readonly REGISTRY_WAKES: "150"; readonly FILINGS: "200"; readonly FILINGS_PER_VISITOR: "10"; readonly ANSWERS: "400"; readonly ANSWERS_PER_VISITOR: "20" } }`, `scripts/config: const DAILY = "daily-wedding"`, `scripts/config: const CLERK_URL = "http://clerk--registry.sprite.internal"`, `scripts/config: const REGISTRY: { readonly name: "registry"; readonly label: "registry"; readonly idle: "15s"; readonly dollars: "1" }`, `scripts/config: const OWNER_URL = "http://http--registry.sprite.internal"`, `scripts/config: const CHAPEL: { readonly name: "chapel"; readonly label: "chapel"; readonly idle: "30s"; readonly dollars: "3" }`, `scripts/config: const GRANT = "chapel-to-clerk"`, `scripts/config: const HOME = "/home/sprite/app"`, `scripts/fly: openFly(): Fly`, `scripts/fly: interface Ran { code: number; out: string }`, `scripts/fly: const isMain: (url: string) => boolean`, `scripts/fly: loadSettings(): void`, `scripts/fly: class Fly { constructor(run: Run, org: string); try(command: string, ...args: string[]): Ran; must(command: string, ...args: string[]): string; sh(sprite: string, script: string, env?: Record<string, string>, timeout?: string): Ran; mustSh(sprite: string, script: string, env?: Record<string, string>, timeout?: string): string; gateway(sprite: string, service: string): string | null; mustGateway(sprite: string, service: string): string; url(sprite: string): string; serviceUrl(sprite: string, service: string): string; service(sprite: string, name: string, port: number, env: Record<string, string>, command: readonly string[], cwd?: string): void }`, `scripts/fly: type Run = (args: readonly string[]) => Ran`, `scripts/fly: const flyctl: Run`, `scripts/setup: const NODE_SCRIPT: string`, `scripts/setup: setUp(fly: Fly, say: (line: string) => void): void`, `scripts/test/fake-fly: fakeFly(answers?: [RegExp, string | Ran][]): { fly: Fly; commands: string[] }`, `scripts/test/fake-fly: const connected: (service: string) => string`, `scripts/test/fake-fly: const failed: Ran`
+**Provides:** `scripts/config: const LIMITS: { readonly registry: { readonly FRESH_PER_DAY: "40" }; readonly chapel: { readonly REGISTRY_WAKES: "150"; readonly FILINGS: "200"; readonly FILINGS_PER_VISITOR: "10"; readonly ANSWERS: "400"; readonly ANSWERS_PER_VISITOR: "20" } }`, `scripts/config: const DAILY = "daily-wedding"`, `scripts/config: const CLERK_URL = "http://clerk--registry.sprite.internal"`, `scripts/config: const REGISTRY: { readonly name: "registry"; readonly label: "registry"; readonly idle: "15s"; readonly dollars: "1" }`, `scripts/config: const OWNER_URL = "http://http--registry.sprite.internal"`, `scripts/config: const CHAPEL: { readonly name: "chapel"; readonly label: "chapel"; readonly idle: "30s"; readonly dollars: "3" }`, `scripts/config: const GRANT = "chapel-to-clerk"`, `scripts/config: const HOME = "/home/sprite/app"`, `scripts/fly: openFly(): Fly`, `scripts/fly: interface Ran { code: number; out: string }`, `scripts/fly: const isMain: (url: string) => boolean`, `scripts/fly: loadSettings(): void`, `scripts/fly: class Fly { constructor(run: Run, org: string); try(command: string, ...args: string[]): Ran; must(command: string, ...args: string[]): string; sh(sprite: string, script: string, env?: Record<string, string>, timeout?: string): Ran; mustSh(sprite: string, script: string, env?: Record<string, string>, timeout?: string): string; gateway(sprite: string, service: string): string | null; mustGateway(sprite: string, service: string): string; url(sprite: string): string; serviceUrl(sprite: string, service: string): string; service(sprite: string, name: string, port: number, env: Record<string, string>, command: readonly string[], cwd?: string): void }`, `scripts/fly: type Run = (args: readonly string[]) => Ran`, `scripts/fly: const flyctl: Run`, `scripts/setup: const NODE_SCRIPT: string`, `scripts/setup: setUp(fly: Fly, say: (line: string) => void): void`, `scripts/test/fake-fly: fakeFly(answers?: [RegExp, string | Ran][]): { fly: Fly; commands: string[] }`, `scripts/test/fake-fly: const connected: (service: string) => string`, `scripts/test/fake-fly: const failed: Ran`, `scripts/config: const connectorLabel: (service: string) => string`, `scripts/config: const SHARED_LABEL = "just-merged"`
 
 The only grant in the project is `chapel` to the `clerk` service on `registry`. Never add another, and never grant by name prefix.
 
@@ -860,7 +860,7 @@ export const failed: Ran = { code: 1, out: "" };
 ```ts
 import { spawnSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
-import { CHAPEL, REGISTRY } from "../config.ts";
+import { CHAPEL, connectorLabel, REGISTRY } from "../config.ts";
 import { NODE_SCRIPT, setUp } from "../setup.ts";
 import { failed, fakeFly } from "./fake-fly.ts";
 
@@ -871,17 +871,31 @@ describe("setting up the Sprites", () => {
     const { fly, commands } = fakeFly([[/^sprites url/, failed], [/grants get/, failed]]);
     setUp(fly, quiet);
     expect(commands.filter((c) => !c.includes(" exec ") && !c.startsWith("sprites url"))).toEqual([
-      "sprites create -o acme chapel --label chapel --idle-timeout 30s --skip-console",
+      "sprites create -o acme chapel --label chapel --label just-merged --idle-timeout 30s --skip-console",
       "sprites labels add -o acme chapel chapel",
+      "sprites labels add -o acme just-merged chapel",
       "sprites config update -o acme chapel --idle-timeout 30s",
       `sprites spend-limit set -o acme chapel ${CHAPEL.dollars}`,
-      "sprites create -o acme registry --label registry --idle-timeout 15s --skip-console",
+      "sprites create -o acme registry --label registry --label just-merged --idle-timeout 15s --skip-console",
       "sprites labels add -o acme registry registry",
+      "sprites labels add -o acme just-merged registry",
       "sprites config update -o acme registry --idle-timeout 15s",
       `sprites spend-limit set -o acme registry ${REGISTRY.dollars}`,
       "sprites grants get -o acme chapel-to-clerk --service clerk",
       "sprites grants create -o acme chapel-to-clerk --service clerk --source-label chapel --target-label registry",
     ]);
+  });
+
+  it("names the one label that lets the right Sprites use each connector", () => {
+    const { fly, commands } = fakeFly([[/connectors find/, '{"match":"restricted"}']]);
+    setUp(fly, quiet);
+    const carriers = (service: string): string[] =>
+      [CHAPEL.name, REGISTRY.name].filter((sprite) => commands.includes(`sprites labels add -o acme ${connectorLabel(service)} ${sprite}`));
+    expect(carriers("gemini")).toEqual(["chapel", "registry"]);
+    expect(carriers("deepgram")).toEqual(["chapel", "registry"]);
+    expect(carriers("box")).toEqual(["registry"]);
+    expect(() => fly.mustGateway("chapel", "gemini")).toThrow('list the label "just-merged" and no other');
+    expect(() => fly.mustGateway("registry", "box")).toThrow('list the label "registry" and no other');
   });
 
   it("creates nothing twice", () => {
@@ -918,6 +932,10 @@ Expected: FAIL — the files below don’t exist yet
 /** Everything about the two Sprites that isn't secret or tied to one account. */
 export const CHAPEL = { name: "chapel", label: "chapel", idle: "30s", dollars: "3" } as const;
 export const REGISTRY = { name: "registry", label: "registry", idle: "15s", dollars: "1" } as const;
+/** Both Sprites carry this one as well. */
+export const SHARED_LABEL = "just-merged";
+/** The one label a connector lists. Fly admits only Sprites that carry every label listed, so never list two. */
+export const connectorLabel = (service: string): string => (service === "box" ? REGISTRY.label : SHARED_LABEL);
 export const GRANT = "chapel-to-clerk";
 export const DAILY = "daily-wedding";
 
@@ -946,6 +964,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { connectorLabel } from "./config.ts";
 
 export interface Ran {
   code: number;
@@ -1009,7 +1028,7 @@ export class Fly {
 
   mustGateway(sprite: string, service: string): string {
     const url = this.gateway(sprite, service);
-    if (!url) throw new Error(`${sprite} can't use the ${service} connector. Give the label "${sprite}" access to it in the Fly dashboard.`);
+    if (!url) throw new Error(`${sprite} can't use the ${service} connector. On its page in the Fly dashboard, list the label "${connectorLabel(service)}" and no other.`);
     return url;
   }
 
@@ -1057,7 +1076,7 @@ export const isMain = (url: string): boolean =>
 It is safe to run again: it creates only what is missing. Fly doesn't document the base image's Node version, so the script checks it and installs a verified Node 22 only if needed.
 
 ```ts
-import { CHAPEL, GRANT, HOME, REGISTRY } from "./config.ts";
+import { CHAPEL, GRANT, HOME, REGISTRY, SHARED_LABEL } from "./config.ts";
 import { type Fly, isMain, openFly } from "./fly.ts";
 
 /** Links ~/app/node to a Node of 22 or later, installing one only if the Sprite has none. */
@@ -1084,9 +1103,9 @@ fi
 export function setUp(fly: Fly, say: (line: string) => void): void {
   for (const sprite of [CHAPEL, REGISTRY]) {
     if (fly.try("url", sprite.name).code !== 0) {
-      fly.must("create", sprite.name, "--label", sprite.label, "--idle-timeout", sprite.idle, "--skip-console");
+      fly.must("create", sprite.name, "--label", sprite.label, "--label", SHARED_LABEL, "--idle-timeout", sprite.idle, "--skip-console");
     }
-    fly.must("labels add", sprite.label, sprite.name);
+    for (const label of [sprite.label, SHARED_LABEL]) fly.must("labels add", label, sprite.name);
     fly.must("config update", sprite.name, "--idle-timeout", sprite.idle);
     fly.must("spend-limit set", sprite.name, sprite.dollars);
     say(`${sprite.name}: ready, stops at $${sprite.dollars} a month, Node ${fly.mustSh(sprite.name, NODE_SCRIPT, {}, "10m").trim().split("\n").at(-1)}`);
@@ -1580,17 +1599,17 @@ The user opens the organization's **Settings** in Fly's dashboard. If the **Spri
 
 - [ ] **Step 4: Create the Sprites**
 
-Run `npm run sprites`. It creates `chapel` and `registry`, sets their labels, idle times and spend limits ($3 and $1), makes sure Node 22 is there, and adds the one grant.
+Run `npm run sprites`. It creates `chapel` and `registry`, gives each its own label and the shared label `just-merged`, sets their idle times and spend limits ($3 and $1), makes sure Node 22 is there, and adds the one grant.
 
 - [ ] **Step 5: Grant the connectors**
 
-The user does this in Fly's dashboard, on each connector's page, and presses **Save** on each. Turn off **Allow all sprites** on all three, because it overrides the labels. Grant by **label**, never by name or prefix:
+The user does this in Fly's dashboard, on each connector's page, and presses **Save** on each. Turn off **Allow all sprites** on all three, because it overrides the labels. Grant by **label**, never by name or prefix. **List exactly one label on each connector:** Fly admits only Sprites that carry every label listed, so listing both `chapel` and `registry` would admit neither.
 
-| Connector | Labels |
-|---|---|
-| Box | `registry` only |
-| Google Gemini | `chapel`, `registry` |
-| Deepgram | `chapel`, `registry` |
+| Connector | The one label to list | Who that admits |
+|---|---|---|
+| Box | `registry` | `registry` only |
+| Google Gemini | `just-merged` | both Sprites |
+| Deepgram | `just-merged` | both Sprites |
 
 - [ ] **Step 6: Check it**
 

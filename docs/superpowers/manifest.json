@@ -149,7 +149,9 @@
         "scripts/setup: setUp(fly: Fly, say: (line: string) => void): void",
         "scripts/test/fake-fly: fakeFly(answers?: [RegExp, string | Ran][]): { fly: Fly; commands: string[] }",
         "scripts/test/fake-fly: const connected: (service: string) => string",
-        "scripts/test/fake-fly: const failed: Ran"
+        "scripts/test/fake-fly: const failed: Ran",
+        "scripts/config: const connectorLabel: (service: string) => string",
+        "scripts/config: const SHARED_LABEL = \"just-merged\""
       ],
       "requires": [],
       "gate": {

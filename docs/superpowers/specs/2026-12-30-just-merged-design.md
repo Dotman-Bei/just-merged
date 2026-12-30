@@ -18,7 +18,7 @@ It must work on the deployed page, by voice and by tap:
 
 | | `chapel` (public) | `registry` (private) |
 |---|---|---|
-| Label | `chapel` | `registry` |
+| Labels | `chapel`, `just-merged` | `registry`, `just-merged` |
 | Services | `http` on 8080: the public web app and its API | `http` on 8080: the owner page and its API. `clerk` on 8081: the API the chapel calls |
 | URL | public | private (Fly's default: browser sign-in, organization admins only) |
 | Connectors | Gemini, Deepgram | Box, Gemini, Deepgram |
@@ -28,7 +28,7 @@ It must work on the deployed page, by voice and by tap:
 | Idle timeout | 30 s (default) | 15 s |
 
 - **One grant:** label `chapel` may call service `clerk` on label `registry`. The chapel's address for it is `http://clerk--registry.sprite.internal/`. The owner page is a different service with no grant, so the platform itself stops the chapel reaching it.
-- **Connector access** is granted by label, never by name prefix. Box goes to `registry` only.
+- **Connector access** is granted by label, never by name prefix. Box goes to `registry` only. Gemini and Deepgram go to `just-merged`, the label both Sprites carry. Each connector lists exactly one label, because Fly admits only Sprites that carry every label listed.
 - **Same merge code on both sides.** The chapel carries copies of the lobby couples and runs their ceremony at once. It then sends the registry the couple's ID and the choices. The registry downloads the originals from Box, repeats the merge and files the result.
 - **Memory can vanish.** A Sprite may stop cold and lose memory, but its disk is kept. Counters and records therefore live on disk and are written atomically (temporary file, then rename).
 - **One registry process** listens on 8080, 8081 and a loopback-only port, 8082, that the daily run calls. One process owns the records, and it handles filings one at a time.
