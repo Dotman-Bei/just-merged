@@ -8,7 +8,7 @@ This file decides the look. `docs/superpowers/plans/2026-12-30-frontend-ui.md` b
 - Seesaw entry: <https://www.seesaw.website/websites/yellowbird>
 - Live site: <https://www.yellowbirdfoods.com/>
 - Why: fat black lettering on hot yellow, a pull-quote as big as a billboard, wavy buttons and starburst stickers. It is already as loud as a Vegas chapel, and its biggest element is somebody talking, which is what Reverend Dot Docx does.
-- Screenshots: `docs/design/ref/yellowbird-desktop.png`, `docs/design/ref/yellowbird-mobile.png`
+- Screenshots of the reference sites were used while building and are not kept in this repo.
 
 ## Shortlist
 

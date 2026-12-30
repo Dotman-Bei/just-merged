@@ -5,9 +5,9 @@ A 24-hour Las Vegas wedding chapel for files like `FINAL.docx` and `FINAL (1).do
 
 ## Demo
 
-- **Live chapel:** TBD-post-build:live-url
+- **Live chapel:** https://chapel-caf67.sprites.app
 - **Short video, in our post:** TBD-post-build:post-url
-- **The agent's Box folder, view only:** TBD-post-build:box-folder
+- **The agent's Box folder, view only:** https://app.box.com/s/c43vawntrs1qisocvedejtpaq81q1ron
 
 All the files and people in the demo are made up.
 
@@ -37,7 +37,7 @@ The chapel opens at `http://localhost:5180`, and the owner's private page at `ht
 
 ## Built at 12 Days of Hack-mas 2026
 
-Made between December 26, 2026 and January 1, 2027 for Fly.io's agent contest, by one person working with Claude Code.
+Made between December 26 and December 30, 2026 for Fly.io's agent contest, by one person working with Claude Code.
 
 ## How the agent works
 

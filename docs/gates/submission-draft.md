@@ -1,7 +1,7 @@
 # Submission draft: 12 Days of Hack-mas 2026
 
 Form: https://docs.google.com/forms/d/e/1FAIpQLSfyfa0GMCBakU0rt54H54aFKYaVroS7R0yL96fNtbItREuRxg/viewform
-Submit on Friday, January 1, 2027, between 17:00 and 22:00 WAT. The form closes at 08:59 WAT on January 2.
+Submit on Wednesday, December 30, 2026, after the 17:00 WAT run. The form closes at 08:59 WAT on January 2.
 
 The form has no field for choosing a prize. We aim for the Grand Prize, the Ugliest Sweater Award and Box, and signal Box in the connectors field and the last field.
 
@@ -14,7 +14,7 @@ The form has no field for choosing a prize. We aim for the Grand Prize, the Ugli
 | What it does, one or two sentences | Just Merged is a 24-hour Vegas wedding chapel for your files: it finds two conflicting versions of a document in Box, marries them into one, and stops the ceremony only for the conflicts a person has to settle. Every morning, by itself, it marries the couples booked in Box that have no conflict, and every line of both files is accounted for on the certificate. |
 | Which Sprites connector(s) it uses | Box, Google Gemini and Deepgram |
 | Link to code | https://github.com/Dotman-Bei/just-merged |
-| Link to demo | TBD-post-build:live-url |
+| Link to demo | https://chapel-caf67.sprites.app |
 | Link to a post that tags @flydotio | TBD-post-build:post-url |
 
 ## Anything else for the judges
@@ -25,7 +25,7 @@ The form has no field for choosing a prize. We aim for the Grand Prize, the Ugli
 >
 > TBD-post-build:scheduled-run
 >
-> See what the agent filed, view only: TBD-post-build:box-folder
+> See what the agent filed, view only: https://app.box.com/s/c43vawntrs1qisocvedejtpaq81q1ron
 >
 > All the files and people in the demo are made up.
 
