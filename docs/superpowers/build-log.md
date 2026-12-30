@@ -34,6 +34,9 @@ One row per dispatch. The orchestrator re-runs every gate itself, compares each 
 | release:2 | standard | sonnet | claude-sonnet-5-6 | low, high | first try, matches the plan | 21f6c11 |
 | frontend-ui:3 | standard | sonnet | claude-sonnet-5-6 | medium, high | first try, matches the plan and the reference | cc037cf |
 | release:3 | top | opus | claude-opus-5-6 | high, high | first try, matches the plan (notes 6 to 8) | dcf34da |
+| frontend-ui:4 | standard | sonnet | claude-sonnet-5-6 | low, high | first try, matches the plan and the reference | bb8abba |
+| release:8 | standard | sonnet | claude-sonnet-5-6 | medium, high | second run, after the plan was corrected (note 9) | bf4ba8f |
+| scaffold-proof:7 | standard | sonnet | claude-sonnet-5-6 | low, high | first try, matches the plan (note 10) | adbb7e6 |
 
 ## Notes
 
@@ -45,3 +48,6 @@ One row per dispatch. The orchestrator re-runs every gate itself, compares each 
 6. Two rows of `npm run live` can pass without proving anything: "chapel can't reach the owner page" and "chapel has no Box connector" also pass if the `flyctl` command itself fails. On the first real run (gate C1), check that `flyctl` printed no errors before trusting them.
 7. `npm run job -- rehearse` doesn't check whether the rehearsal on the Sprite succeeded. If it crashes after an earlier good one, the old recordings are copied back and the command still exits 0. Read the output and look for `fallbacks: 0` at the end.
 8. The first rehearsal must include `potluck`, because the copy back looks for its script. Running it with no couple named covers all of them.
+9. The first README claimed more than the code does in five places. The architect corrected the plan (b95b4a7), and the README was built again from it.
+10. The pages promise that recordings aren't kept, but Deepgram may store a request for training unless it says `mip_opt_out=true`. A new task, `scaffold-proof:7`, adds that to every request. Deepgram's documentation says opting out can affect the price, and gives no figure on the pages read. Visitors can send at most 400 clips of 6 seconds a day.
+11. Before `drive-thru:4` runs, check the README line it adds, "Nothing you paste is kept or filed." The app keeps nothing, but the drive-thru notice says Google may use pasted text to improve its products.
