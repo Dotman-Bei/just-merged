@@ -12,6 +12,7 @@ export interface Ears {
 
 export const VOICE_MODEL = "aura-2-janus-en";
 
+// Every request sends mip_opt_out=true. Without it, Deepgram may store the request to train its models.
 export class Deepgram implements Voice, Ears {
   readonly #gateway: Gateway;
 
@@ -21,7 +22,7 @@ export class Deepgram implements Voice, Ears {
 
   async speak(text: string): Promise<Uint8Array> {
     const response = await this.#gateway.ok(
-      `v1/speak?model=${VOICE_MODEL}`,
+      `v1/speak?model=${VOICE_MODEL}&mip_opt_out=true`,
       { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }) },
       20_000,
     );
@@ -30,7 +31,7 @@ export class Deepgram implements Voice, Ears {
 
   async listen(audio: Uint8Array, contentType: string, hints: readonly string[]): Promise<string> {
     // Hints can come from a visitor's text. redact_usage keeps them out of Deepgram's usage records.
-    const query = new URLSearchParams({ model: "nova-3", language: "en", redact_usage: "true" });
+    const query = new URLSearchParams({ model: "nova-3", language: "en", redact_usage: "true", mip_opt_out: "true" });
     for (const hint of hints) query.append("keyterm", hint);
     const response = await this.#gateway.ok(
       `v1/listen?${query.toString()}`,

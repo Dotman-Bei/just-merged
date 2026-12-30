@@ -90,16 +90,17 @@ describe("Deepgram", () => {
   it("speaks with Dot's voice", async () => {
     const { calls, fetch } = script(new Response(new Uint8Array([1, 2, 3])));
     expect(await new Deepgram(new Gateway("deepgram", "http://d", fetch)).speak("Hi")).toEqual(new Uint8Array([1, 2, 3]));
-    expect(calls[0]?.url).toBe("http://d/v1/speak?model=aura-2-janus-en");
+    expect(calls[0]?.url).toBe("http://d/v1/speak?model=aura-2-janus-en&mip_opt_out=true");
   });
 
-  it("listens with repeated hints and keeps them out of usage records", async () => {
+  it("listens with repeated hints, and keeps them out of usage records and training", async () => {
     const { calls, fetch } = script(json({ results: { channels: [{ alternatives: [{ transcript: "seven thirty" }] }] } }));
     const ears = new Deepgram(new Gateway("deepgram", "http://d", fetch));
     expect(await ears.listen(new Uint8Array([1]), "audio/webm", ["dana", "marcus"])).toBe("seven thirty");
     const url = new URL(calls[0]?.url ?? "");
     expect(url.searchParams.getAll("keyterm")).toEqual(["dana", "marcus"]);
     expect(url.searchParams.get("redact_usage")).toBe("true");
+    expect(url.searchParams.get("mip_opt_out")).toBe("true");
   });
 });
 
