@@ -51,6 +51,7 @@ One row per dispatch. The orchestrator re-runs every gate itself, compares each 
 | frontend-ui:6 | standard | sonnet | claude-sonnet-5-6 | low, high | first try, matches the plan and the reference | 56eb628 |
 | wedding-column:2 | human gate | - | - | - | passed: gate C6, LIVE CHECK: PASS | a65d358 |
 | frontend-ui:9 | standard | sonnet | claude-sonnet-5-6 | high | done | 2b8f196 |
+| frontend-ui:7 | top | opus | claude-opus-5-6 | medium | second run, after the plan was corrected (note 18) | 9839b2c |
 
 ## Notes
 
@@ -71,3 +72,4 @@ One row per dispatch. The orchestrator re-runs every gate itself, compares each 
 15. Writing an announcement can delay other weddings by about 35 seconds when Gemini is down, but it can't stop or change one: it starts only after both documents are in Box and the couple is saved as filed. Keep registry deploys well clear of 08:00 Pacific (17:00 WAT), because a deploy restarts it.
 16. Some of a visitor's pasted text also reaches Deepgram: Dot's spoken lines can quote it, and the words that differ are sent as hints. The planned notice named only Google's Gemini, so the architect was asked to correct it before the drive-thru page is built.
 17. The architect corrected the notice from note 16 in a new task, `drive-thru:5` (361e21c), along with the README lines from note 11. The page now also stops an over-long paste itself, because the server only says "unavailable" above 100,000 bytes.
+18. The first run of `frontend-ui:7` stopped on `drive-thru-objection-mobile.png`: the hold-to-speak row, which sticks to the bottom of a phone screen, was drawn over "Keep both". The page is right, because a visitor who scrolls sees and can tap the button, so the architect changed only where the page sits when the picture is taken (8149e79). On small phones "Keep both" is still out of sight until the visitor scrolls.

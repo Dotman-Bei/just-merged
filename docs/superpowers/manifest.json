@@ -1872,7 +1872,7 @@
       "commit": "test(web): photograph the drive-thru",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "release:1",
