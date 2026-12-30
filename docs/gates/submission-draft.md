@@ -23,7 +23,7 @@ The form has no field for choosing a prize. We aim for the Grand Prize, the Ugli
 >
 > The merge is plain code, so no model can lose or change a line. Gemini writes what the Reverend Dot Docx says, Deepgram gives her a voice and ears, and an automation runs the morning weddings at 08:00 Pacific.
 >
-> On December 30 the scheduled run married the holiday shopping list couple by itself: No. 0007, filed at 8:01 AM Pacific. It left the gift swap couple, whose files disagree on how much to spend, waiting for the owner.
+> On December 30 the scheduled run married the holiday shopping list couple by itself: No. 0007, filed at 8:01 AM Pacific. It left the gift swap couple, whose files disagree on how much to spend, waiting for the owner. That couple was settled later from the owner's private page: No. 0008, filed at 11:12 AM Pacific.
 >
 > See what the agent filed, view only: https://app.box.com/s/c43vawntrs1qisocvedejtpaq81q1ron
 >
