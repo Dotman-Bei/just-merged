@@ -100,6 +100,9 @@ User's decision. Due logic (`apps/registry/src/daily.ts`): a booking is due when
 ## User preference
 - One paste block per message, never several at once (asked 12-30).
 
+## C4 (12-30, about 20:12 WAT)
+Done by the guide in Chrome at the user's request: gift swap couple settled ($20, the guide's pick), No. 0008, public data shows it settled by the owner with its column notice; 0 waiting. Audio not checked. Next: demo (no script in the repo yet), then C9-C12.
+
 ## Before the repo goes public
 - `docs/design/ref/` holds screenshots of other people's sites: remove them from the public tree.
 - Check `docs/` for personal details and account names; the user's email stays in commit history (decided 12-30: no rewrite, do not ask again). Secret scan.
