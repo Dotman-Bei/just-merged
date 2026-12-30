@@ -1,6 +1,6 @@
 # Just Merged: design spec
 
-- **Status:** design approved section by section, Dec 28 to 30. This written version awaits the user's review.
+- **Status:** design approved section by section, Dec 28 to 30. The written spec was approved on Dec 30.
 - **What it is:** a personal agent that runs a 24-hour Vegas wedding chapel for your files. It finds two conflicting versions of a document in Box, marries them into one, and stops the ceremony only for the conflicts a person has to settle.
 - **Target:** two Fly.io Sprites (Sprites 2, free plan), with the Box, Gemini and Deepgram connectors
 - **Runtime:** TypeScript and React on Node 22 or later
@@ -324,9 +324,12 @@ Each row is its own plan. The first six are the core.
 | Wed, Dec 30 | plans, Step 1.5, connector proof, merge |
 | **Thu, Dec 31, 18:00** | **Cut gate: if the lobby wedding isn't live and filing to Box, the drive-thru and the wedding column are both cut** |
 | Thu, Dec 31, evening | the owner settles the gift swap couple; the automation is live |
+| **Fri, Jan 1, before 16:00** | **the short demo is recorded and the post tagging @flydotio is drafted** |
 | Fri, Jan 1, 17:00 | the scheduled run marries the brunch couple |
-| Fri, Jan 1, 17:00 to 22:00 | check the evidence, finish the README, submit |
+| Fri, Jan 1, 17:00 to 22:00 | only: check the evidence, make the repo public, post, submit |
 | Sat, Jan 2, 08:59 | deadline |
+
+**The entry form needs** a public GitHub repo, a public demo URL, and a post tagging @flydotio with a short demo. The README and the rest of the form text are also finished before 16:00 on Jan 1. Making the repo public and publishing the post are two separate steps, and each waits for the user's explicit yes.
 
 If the Jan 1 run fails, fix what can be fixed and submit by 22:00 anyway, without claiming the run worked.
 
