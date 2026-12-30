@@ -94,6 +94,9 @@ User: C5 and C6 done 12-30. Build session commits README and live-check. Setup c
 ## Timeline (WAT, supersedes Calendar targets)
 Dec 30: plans, 1.5, connector proof, merge. Dec 31 18:00: cut gate (drive-thru and column dropped unless the lobby wedding is live and filing to Box). Jan 1 before 16:00: demo recorded, post drafted, repo checked. Jan 1 17:00: scheduled run marries the brunch couple. Jan 1 17:00-22:00: check evidence, repo public, post, submit. Deadline Jan 2 08:59.
 
+## Change of plan (12-30 15:35): submit today
+User's decision. Due logic (`apps/registry/src/daily.ts`): a booking is due when its folder date is on or before today in Pacific time. So before 17:00 WAT: rename the gift swap folder to 2026-12-30 and book the extra no-conflict couple for 2026-12-30. The 17:00 run is then the scheduled-run proof (replaces the Jan 1 check in release:10; fix that line in README and the submission draft). Do not run the seed job again (it would recreate the Dec 31 folder). Then C4, demo, C9, C10, C11, C12. The setup check chat runs all closing gates and commits its own files.
+
 ## Before the repo goes public
 - `docs/design/ref/` holds screenshots of other people's sites: remove them from the public tree.
 - Check `docs/` for personal details and account names; the user's email stays in commit history (decided 12-30: no rewrite, do not ask again). Secret scan.
