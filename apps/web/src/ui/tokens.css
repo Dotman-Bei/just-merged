@@ -1,0 +1,47 @@
+@font-face { font-family: "Caprasimo"; src: url("/fonts/caprasimo.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Hanken Grotesk"; src: url("/fonts/hanken-grotesk.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Azeret Mono"; src: url("/fonts/azeret-mono.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+
+:root {
+  --yellow: #ffe845;
+  --ink: #000;
+  --cream: #fbfaf2;
+  --white: #fff;
+  /* The two files, everywhere: the older one is orange with cut corners, the newer one purple with wavy edges. */
+  --older: #ef8c09;
+  --newer: #da59e1;
+  /* The stamp and bad news. */
+  --red: #e93a05;
+  --line: 3px;
+  --rule: var(--line) solid var(--ink);
+  --round: 36px;
+  --gap: clamp(16px, 2.6vw, 40px);
+  --edge: clamp(14px, 1.9vw, 28px);
+  --band: clamp(40px, 6vw, 84px);
+  --fat: "Caprasimo", "Cooper Black", Georgia, serif;
+  --plain: "Hanken Grotesk", Arial, sans-serif;
+  --mono: "Azeret Mono", "Courier New", monospace;
+  --ease: 0.4s ease-in-out;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--yellow); -webkit-text-size-adjust: 100%; }
+body { margin: 0; color: var(--ink); background: var(--yellow); font: 400 18px/1.35 var(--plain); letter-spacing: -0.01em; }
+h1, h2, h3, p, ul, ol, dl, dd, figure, blockquote { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+h1, h2, h3 { font: 400 clamp(34px, 6.3vw, 91px)/1.05 var(--fat); letter-spacing: -0.028em; text-wrap: balance; }
+h3 { font-size: clamp(24px, 2.6vw, 38px); }
+a { color: inherit; text-underline-offset: 0.18em; text-decoration-thickness: 2px; }
+button { font: inherit; color: inherit; letter-spacing: inherit; }
+svg { display: block; }
+:focus-visible { outline: 4px solid var(--ink); outline-offset: 4px; }
+::selection { color: var(--yellow); background: var(--ink); }
+
+.mono { font: 700 13px/1.35 var(--mono); letter-spacing: 0.02em; text-transform: uppercase; }
+.lead { font-size: clamp(24px, 3.9vw, 56px); line-height: 1.18; letter-spacing: -0.045em; text-wrap: balance; }
+.big { font-size: clamp(19px, 1.9vw, 27px); line-height: 1.22; letter-spacing: -0.03em; }
+.break { overflow-wrap: anywhere; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
