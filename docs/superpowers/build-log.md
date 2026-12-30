@@ -52,6 +52,7 @@ One row per dispatch. The orchestrator re-runs every gate itself, compares each 
 | wedding-column:2 | human gate | - | - | - | passed: gate C6, LIVE CHECK: PASS | a65d358 |
 | frontend-ui:9 | standard | sonnet | claude-sonnet-5-6 | high | done | 2b8f196 |
 | frontend-ui:7 | top | opus | claude-opus-5-6 | medium | second run, after the plan was corrected (note 18) | 9839b2c |
+| drive-thru:4 | human gate | - | - | - | passed: gate C5, LIVE CHECK: PASS | 9e8f53c |
 
 ## Notes
 
