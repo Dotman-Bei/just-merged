@@ -1830,7 +1830,7 @@
       "commit": "feat(web): add the drive-thru window",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "frontend-ui:7",
