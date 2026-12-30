@@ -3869,6 +3869,8 @@ Visual source: docs/design/frontend-reference.md. Build to it exactly; do not re
 
 The same check for the window: empty, filled, one objection, and married.
 
+On a phone, the row with hold-to-speak sticks to the bottom of the window (Task 9). A picture shows the whole page, so taken partway down it would show that row on top of “Keep both”. Someone who scrolls does see “Keep both”. So when that row is over the answers, the picture is now taken from the bottom of the page, where the row rests under “Keep both”. The checks still run first, where the page was, and the page goes back there afterwards. The pictures from Task 5 stay as they are, because the row covers nothing in them.
+
 - [ ] **Step 1: Run to confirm it fails**
 
 Run: `npm run shots -- drive-thru`
@@ -3925,6 +3927,27 @@ with
 { core: [lobby, wedding, refusal, registry, owner], "drive-thru": [driveThru] };
 ```
 
+Replace
+
+```ts
+        await page.screenshot({ path: `${INTO}/${name}-${size}.png`, fullPage: true });
+```
+
+with
+
+```ts
+        // On a phone, the row with hold-to-speak sticks to the window. If it is over the answers, go to the bottom of the page, where it sits under them.
+        const was = await page.evaluate(() => {
+          const now = scrollY;
+          const row = document.querySelector(".answer")?.getBoundingClientRect().top ?? Infinity;
+          const answers = document.querySelector(".choices")?.getBoundingClientRect().bottom ?? 0;
+          if (row < answers) scrollTo(0, document.documentElement.scrollHeight);
+          return now;
+        });
+        await page.screenshot({ path: `${INTO}/${name}-${size}.png`, fullPage: true });
+        await page.evaluate((y) => scrollTo(0, y), was);
+```
+
 - [ ] **Step 3: Take the pictures**
 
 Run `npm run shots -- drive-thru`. It writes them to `docs/design/build/`.
@@ -3935,7 +3958,8 @@ Open every picture just written, wide and narrow. Check that:
 
 - the shapes are right: orange always has cut corners, purple always has wavy edges;
 - no words are cut off, overlapping or outside their shape;
-- the privacy notice sits beside “Marry them” in `drive-thru-desktop.png`, and just under it in `drive-thru-mobile.png`.
+- the privacy notice sits beside “Marry them” in `drive-thru-desktop.png`, and just under it in `drive-thru-mobile.png`;
+- in `drive-thru-objection-mobile.png`, all of “Keep both” shows, with the hold-to-speak row under it and covering nothing.
 
 Change nothing yourself. If a picture is wrong, stop and report `BLOCKED` with its file name and what is wrong with it.
 
