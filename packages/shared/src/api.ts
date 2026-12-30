@@ -1,4 +1,5 @@
 import type { Certificate, Choice, FileNames } from "@jm/merge/types";
+import type { CeremonyView } from "./ceremony.ts";
 
 export interface Answer {
   objection: number;
@@ -95,4 +96,14 @@ export interface CoupleCard {
   id: string;
   title: string;
   names: FileNames;
+}
+
+export type DriveThruOpening =
+  | { status: "open"; view: CeremonyView }
+  | { status: "problem"; problem: "empty" | "too_long" };
+
+export interface DriveThruFinish {
+  certificate: Certificate;
+  mergedText: string;
+  certificateText: string;
 }
