@@ -1,0 +1,8 @@
+{
+  "name": "@jm/content",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": { "./*": "./src/*.ts" },
+  "dependencies": { "@jm/merge": "1.0.0" }
+}

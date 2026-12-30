@@ -1,0 +1,8 @@
+{
+  "name": "@jm/chapel",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": { "./*": "./src/*.ts" },
+  "dependencies": { "@hono/node-server": "2.2.0", "@jm/content": "1.0.0", "@jm/merge": "1.0.0", "@jm/shared": "1.0.0", "hono": "5.0.6" }
+}

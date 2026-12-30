@@ -1,0 +1,33 @@
+{
+  "name": "just-merged",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=22.12.0" },
+  "workspaces": ["packages/*", "apps/*"],
+  "scripts": {
+    "gate": "tsc --noEmit && vitest run",
+    "sprites": "tsx scripts/setup.ts",
+    "proof": "tsx scripts/proof.ts",
+    "build": "tsx scripts/build.ts",
+    "local": "tsx scripts/local.ts",
+    "deploy": "tsx scripts/deploy.ts",
+    "job": "tsx scripts/jobs.ts",
+    "live": "tsx scripts/live.ts"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
+    "@types/node": "22.19.7",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "esbuild": "0.28.2",
+    "happy-dom": "21.0.4",
+    "tsx": "4.23.18",
+    "typescript": "7.1.2",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  }
+}
