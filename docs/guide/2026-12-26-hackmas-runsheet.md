@@ -98,5 +98,6 @@ Dec 30: plans, 1.5, connector proof, merge. Dec 31 18:00: cut gate (drive-thru a
 - Check `docs/` for personal details and account names; commit authorship exposes the user's email address in history (user decides). Secret scan.
 
 ## Open blockers
-- Connector accounts and keys (user): dedicated Box demo account, Deepgram key, Gemini key; add the three connectors in the Fly dashboard with no Sprite access yet.
-- Gemini API key: user creates it in AI Studio and enters it only in the Fly connector. At deploy, check the free-tier daily limits and decide on a $5 prepay.
+- Connectors (checked in the dashboard 12-30 11:00): Deepgram and Google Gemini connected, no Sprite access. **Box still to add** (user creates the account; it starts empty). Dashboard: organization `emmanuel-bamigboye`, Sandboxes > Connectors.
+- Plan check: an access rule needs every label listed, so `chapel` and `registry` cannot both be listed on one rule. Verify the scaffold-proof plan grants the two shared connectors in a way that admits both (and Box admits `registry` only).
+- At deploy: check Gemini's free-tier daily limits in AI Studio and set the drive-thru limit below them.
