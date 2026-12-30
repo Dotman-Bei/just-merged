@@ -7,99 +7,91 @@
 |---|---|
 | Project | Just Merged |
 | Event | 12 Days of Hack-mas 2026 (Fly.io) |
-| Target length | 1:00 |
+| Target length | 0:59, never over 1:00 |
 | Resolution / fps | 1920×1080 @ 30 |
-| Voice | Kokoro |
+| Voice | Kokoro: a male narrator (`am_michael` or `bm_george`, picked by ear at the storyboard) |
 | Music | off |
 | Wallet on camera | N/A: the app has no wallet |
-| Upload target | none: the video stays on this computer until the user posts it |
+| Upload target | none: not authorized; the user attaches the file to the post |
 | Schema | v1 |
 
 ## 1 — Story & time budget
 
-Prove: on the live page, two conflicting files become one document, a visitor settles a conflict by saying the answer, and every morning the agent does the easy ones by itself.
-Money shot: scene S5.
+Prove: two files that disagree about dinner become one document when a visitor says the answer out loud, the result is in Box, and the agent has already married an easy couple with nobody there.
+Money shot: scene S3.
 
 The event publishes no weights (`docs/resources/2026-12-26-hackmas/event.md`). The criteria are quoted from it.
 
 | criterion | weight | seconds |
 |---|---|---|
-| Grand Prize, the "best present" | not published | 20 |
-| Ugliest Sweater, "judged across interface, design and concept" | not published | 22 |
-| Partner prizes, "if your personal agent uses their connector" | not published | 18 |
+| Ugliest Sweater, "judged across interface, design and concept" | not published | 19 |
+| Grand Prize, the "best present" | not published | 26 |
+| Partner prizes, "if your personal agent uses their connector" | not published | 14 |
 
 ## 2 — Pre-flight — set up before recording
 
 | # | item | how to verify | ✓ |
 |---|---|---|---|
-| 1 | App running — the live chapel, https://chapel-caf67.sprites.app (nothing to start) | `/api/couples` and `/api/registry` answer 200 | |
-| 2 | Demo data — the potluck couple with its recorded lines; the registry holds No. 0007 (agent) and No. 0008 (owner), none waiting | `/api/couples/potluck` returns three objections; `/api/registry` shows both numbers; this address has a filing left today (10 a day) | |
+| 1 | App running — the live chapel, https://chapel-caf67.sprites.app (nothing to start) | `/api/couples/potluck` and `/api/registry` answer 200 | |
+| 2 | Demo data — the potluck couple with its recorded lines; the registry shows No. 0007 (agent) and No. 0008 (owner), none waiting | the potluck answer holds three objections; the registry answer holds both numbers; this address has a filing left today (10 a day, resets 09:00 WAT) | |
 | 3 | Wallet state — N/A: no wallet | N/A | |
-| 4 | Browser hygiene — a fresh Playwright Chromium context with no profile or extensions, 1920×1080, 100% zoom | a test frame is 1920×1080 and the text is readable | |
-| 5 | Desktop hygiene — nothing from the desktop is captured: only the browser page is recorded, headless | the frames show the page and nothing else | |
-| 6 | Capture toolchain — Playwright screencast and ffmpeg (`docs/tollgate/2026-12-26-tollgate.md`, rows 10 and 19) | the rows read PASS; a short test clip has picture and the app's sound | |
-| 7 | Assets — outro card text "Just Merged · chapel-caf67.sprites.app · Fly.io Sprites · Box · Gemini · Deepgram"; no logo file, no music track | the outro renders and is readable | |
+| 4 | Browser hygiene — a fresh, hidden Playwright Chromium context with no profile or extensions, 1920×1080 output, no loading screen at the start of any clip | a test frame is 1920×1080 and fully drawn | |
+| 5 | Desktop hygiene — nothing from the desktop is captured: only the headless page is recorded | the frames show the page and nothing else | |
+| 6 | Capture toolchain — Node 22, ffmpeg 9.0.2, Playwright 1.66.0 with its Chromium, Kokoro 0.9.4, the Remotion 4.0.487 already installed on this computer (`docs/tollgate/2026-12-26-tollgate.md`, rows 9, 10, 11, 19) | each answers its version; a short test clip has picture and the app's sound | |
+| 7 | Assets — title cards in the app's own fonts, colours and drawings (`apps/web/assets`, `apps/web/src/ui/art.tsx`); no music file | the cards render and are readable at phone size | |
 
 ## 3 — Shot list
 
 | id | seconds | visual (route/action/window) | narration cue | driver | wallet verbs | gate assertion | retakes | take |
 |---|---|---|---|---|---|---|---|---|
-| S1 | 5 | `/`: the lobby sign, then scroll to the couples and the potluck tile | S1 "Your folder has…" | screencast | N/A | both potluck file names are readable | 3 | |
-| S2 | 7.5 | `/wedding/potluck`: Start the ceremony; the organ; the blood test | S2 (no narration) | screencast | N/A | "57%" on screen, organ and Dot audible | 3 | |
-| S3 | 3 | On to the vows: what each file brings | S3 "Only one file…" | screencast | N/A | the nut allergy line is readable | 3 | |
-| S4 | 10.5 | Any objections?: objection 1, "Speak now", the organ stops | S4 (no narration) | screencast | N/A | 6:00 pm and 7:30 pm both readable, Dot's full line audible | 3 | |
-| S5 | 7.5 | Hold to speak; the answer "seven thirty"; what Dot heard and her reply | S5 "Just say your…" | screencast | N/A | the page shows what it heard and "Keeping the newer line" | 3 | |
-| S6 | 2.5 | Objections 2 and 3, answered by tapping | S6 "Two more taps…" | screencast | N/A | "That settles it" pressed | 3 | |
-| S7 | 8 | Pronounce them merged: the count, the bells, "Just merged!" | S7 "Every line gets…" | screencast | N/A | "Just merged!" on screen, bells and Dot audible | 3 | |
-| S8 | 7.5 | The stamp, then "the merged file" opened in Box | S8 "A second, private…" | screencast | N/A | the stamp with its number; the Box document shows the nut allergy line | 3 | |
-| S9 | 6 | `/registry`: the weddings by the agent and by the owner | S9 "Every morning it…" | screencast | N/A | the shopping list reads "married by the agent" | 3 | |
-| S10 | 2.5 | Outro card | S10 "Just Merged, on…" | screencast | N/A | the address is readable | 3 | |
+| S1 | 6 | Title card: the "Just Merged" sign over the two files, "Potluck FINAL: Dinner is at 6:00 pm" and "Potluck FINAL (1): Dinner is at 7:30 pm", all on screen from the first frame | S1 "Two files, both…" | screencast | N/A | both times are readable in frame 1 | 3 | |
+| S2 | 8.5 | `/wedding/potluck`: the door, "Start the ceremony"; the organ; zoom on 57% and Dot | S2 "So we're marrying…" | screencast | N/A | "57%" on screen; organ and Dot's whole line audible | 3 | |
+| S3 | 16.5 | Objection 1, the one shown in full: zoom on 6:00 against 7:30 while Dot asks; hold to speak; "seven thirty"; the kept line, what Dot heard, her reply | S3 (no narration) | screencast | N/A | the page shows `Heard "seven thirty"` and "Keeping the newer line"; Dot's two lines are whole | 3 | |
+| S4 | 2 | Title card: "TWO MORE. TAPPED." with the two newer lines, "Headcount: 14" and "Marcus brings the ham" | S4 "Two more fights…" | screencast | N/A | the card is readable | 3 | |
+| S5 | 7.5 | "Pronounce them merged": the bells, the two files join, "Just merged!", Dot pronounces | S5 (no narration) | screencast | N/A | "Just merged!" on screen; bells and Dot's whole line audible | 3 | |
+| S6 | 5 | The "Filed" stamp, then the merged file in Box, zoomed on the text: the dinner time, then the nut allergy line. No account details in frame | S6 "One file, filed…" | screencast | N/A | "7:30" and the nut allergy line readable; no personal name in frame | 3 | |
+| S7 | 9 | Title card "WEDNESDAY, 8:00 AM", then `/registry` zoomed on the shopping list, "Married by the agent", with the gift swap, "Settled by the owner" | S7 "Wednesday at eight…" | screencast | N/A | both entries readable; the page is fully loaded when the clip starts | 3 | |
+| S8 | 4.5 | End card: "Just Merged", `chapel-caf67.sprites.app`, "Fly.io Sprites, Box, Gemini, Deepgram" | S8 "Just Merged. Two…" | screencast | N/A | the address is readable | 3 | |
 
 ## 4 — Narration script
 
-Narrator: a Kokoro voice. The Reverend Dot Docx speaks for herself, in the app's own recorded voice, and the narrator never talks over her.
+Narrator: a male Kokoro voice, dry and deadpan. The Reverend Dot Docx speaks in the app's own recorded voice. The visitor's answer is a second computer voice, not the narrator's. The narrator never talks over Dot or the visitor.
 
-**S1** — Your folder has a FINAL, and a FINAL one. Which is right?
-words: 12 · planned: 5s @ ~2.4 w/s · tone: dry · gloss: FINAL (1) → "final one"
+**S1** — Two files, both FINAL. One says dinner's at six. The other says seven thirty.
+words: 14 · planned: 6s @ ~2.4 w/s · tone: dry · gloss: FINAL → "final"
 
-**S2** — (no narration; the organ and Dot carry it)
-words: 0 · planned: 7.5s · tone: N/A · gloss: N/A
+**S2** — So we're marrying them.
+words: 4 · planned: 1.5s on the door, then Dot's 7s line · tone: flat, as if obvious · gloss: N/A
 
-**S3** — Only one file remembers the nut allergy.
-words: 7 · planned: 3s @ ~2.4 w/s · tone: warm · gloss: N/A
+**S3** — (no narration; Dot and the visitor carry it). Visitor's line: seven thirty.
+words: 0 · planned: 16.5s: Dot 10.2s, the visitor 2s, Dot 3.9s · tone: the visitor is plain and clear · gloss: N/A
 
-**S4** — (no narration; Dot's "Speak now" line carries it)
-words: 0 · planned: 10.5s · tone: N/A · gloss: N/A
+**S4** — Two more fights. Two taps.
+words: 5 · planned: 2s @ ~2.4 w/s · tone: brisk · gloss: N/A
 
-**S5** — Just say your answer.
-words: 4 · planned: 2s, then the visitor's "seven thirty" and Dot's reply · tone: inviting · gloss: N/A
+**S5** — (no narration; the bells and Dot carry it)
+words: 0 · planned: 7.5s: bells 1.8s, then Dot 5.7s · tone: N/A · gloss: N/A
 
-**S6** — Two more taps settle the rest.
-words: 6 · planned: 2.5s @ ~2.4 w/s · tone: brisk · gloss: N/A
+**S6** — One file, filed in Box. The nut allergy survived.
+words: 9 · planned: 5s @ ~2.4 w/s · tone: relieved, barely · gloss: N/A
 
-**S7** — Every line gets counted.
-words: 4 · planned: 1.7s before Dot speaks · tone: proud · gloss: N/A
+**S7** — Wednesday at eight, it married a shopping list on its own. The gift swap argued about money, so it waited for its owner.
+words: 23 · planned: 9s, at a slightly quicker pace · tone: pleased, understated · gloss: N/A
 
-**S8** — A second, private Sprite repeats the merge and files it in Box. A stamp means both matched.
-words: 18 · planned: 7.5s @ ~2.4 w/s · tone: plain · gloss: Sprite → as written
-
-**S9** — Every morning it works alone. Today it married a shopping list by itself.
-words: 14 · planned: 6s @ ~2.4 w/s · tone: pleased · gloss: N/A
-
-**S10** — Just Merged, on Fly Sprites.
-words: 5 · planned: 2.5s @ ~2.4 w/s · tone: sign-off · gloss: Fly.io → "Fly"
+**S8** — Just Merged. Two walk in. One walks out.
+words: 8 · planned: 4.5s including a beat of silence · tone: sign-off · gloss: N/A
 
 ## 5 — Assembly plan
 
-Order: S1 → S2 → S3 → S4 → S5 → S6 → S7 → S8 → S9 → S10. Transitions: hard cuts. Waiting time (voice recognition, counting, filing, page loads) is cut; nothing else is sped up or staged. Captions: on, word-timed, for the narrator and the visitor; Dot's words are already on screen. Music: off (the organ and bells are the app's own, recorded from the page). Loudness: −14 LUFS. Export: 1080p h264. Mechanics: `build-system/references/demo-stack.md`.
+Order: S1 → S2 → S3 → S4 → S5 → S6 → S7 → S8. Transitions: hard cuts. Zoom: each shot is framed on the thing to read, sharp at 1080p. Waiting time (page loads, voice recognition, counting, filing) is cut out; nothing is sped up. Captions: on, word-timed, large black lettering on a clean band, for the narrator, the visitor ("You") and Dot wherever the shot is zoomed past her words on screen. Title cards: hot yellow, fat black lettering, the app's own fonts. Music: off; the organ and bells are the app's own, recorded from the page. Loudness: −14 LUFS. Export: 1080p h264 to `C:\Users\bamig\Videos\just-merged-demo-v2.mp4`; the old video stays. Mechanics: `build-system/references/demo-stack.md`.
 
-The app's sound is recorded from the page itself. The visitor's "seven thirty" is a synthetic voice fed to the browser as its microphone; the app sends it to Deepgram and handles the answer as it would anyone's. A recording of the user's own voice can replace it.
+What is real and what is made: the ceremony, the spoken answer's recognition, the filing and the Box document are the live app's. The visitor's voice is a computer voice fed to the browser as its microphone. The S1, S4 and S8 cards and the S7 heading are title cards, not app screens. Rehearsal passes block the filing request, so only real takes file a wedding.
 
 ## 6 — QC record
 
 | check | scene(s) | pass/fail | note |
 |---|---|---|---|
-| money shot visible | S5 | | |
+| money shot visible | S3 | | |
 | text legible at 1080p | all | | |
 | captions present + synced | all | | |
 | no capture yellow border | all | | |
@@ -112,7 +104,7 @@ The app's sound is recorded from the page itself. The visitor's "seven thirty" i
 
 | field | value |
 |---|---|
-| Upload target + account | none from demo-studio; the user attaches the file to the X post |
+| Upload target + account | none from demo-studio; the user attaches the file to the post |
 | Title | Just Merged — a wedding chapel for your files |
 | Description | the text in `docs/gates/post-draft.md`; music: Wagner's Bridal Chorus (public domain), synthesized by the app |
 | Tags | @flydotio |
@@ -125,4 +117,6 @@ The app's sound is recorded from the page itself. The visitor's "seven thirty" i
 
 | date | event | by |
 |---|---|---|
+| 2026-12-30 | scripted | demo-studio |
+| 2026-12-30 | superseded-edit (the whole script rewritten from scratch at the user's request: new story order, shot list, narration and length; the earlier script was never approved, and the video made from it is kept but not reused) | demo-studio |
 | 2026-12-30 | scripted | demo-studio |
