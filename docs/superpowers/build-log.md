@@ -49,7 +49,7 @@ One row per dispatch. The orchestrator re-runs every gate itself, compares each 
 | drive-thru:2 | top | opus | claude-opus-5-6 | medium, medium | first try, matches the plan | e63a65b |
 | drive-thru:5 | standard | sonnet | claude-sonnet-5-6 | low, high | first try, matches the plan | abbf81e |
 | frontend-ui:6 | standard | sonnet | claude-sonnet-5-6 | low, high | first try, matches the plan and the reference | 56eb628 |
-| wedding-column:2 | human gate | - | - | - | passed: gate C6, LIVE CHECK: PASS | 02ea55e |
+| wedding-column:2 | human gate | - | - | - | passed: gate C6, LIVE CHECK: PASS | a65d358 |
 
 ## Notes
 
