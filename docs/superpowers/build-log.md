@@ -29,6 +29,11 @@ One row per dispatch. The orchestrator re-runs every gate itself, compares each 
 | chapel:2 | standard | sonnet | claude-sonnet-5-6 | low, high | first try, matches the plan | 6f9b80a |
 | frontend-data:2 | standard | sonnet | claude-sonnet-5-6 | medium, high | first try, matches the plan | f24d23b |
 | frontend-data:3 | fast | haiku | claude-haiku-5-5 | low, low | first try, matches the plan | 7f66291 |
+| release:1 | top | opus | claude-opus-5-6 | medium, medium | first try, matches the plan | 0c2f1b7 |
+| frontend-ui:2 | standard | sonnet | claude-sonnet-5-6 | medium, high | first try, matches the plan and the reference | ea40b1c |
+| release:2 | standard | sonnet | claude-sonnet-5-6 | low, high | first try, matches the plan | 21f6c11 |
+| frontend-ui:3 | standard | sonnet | claude-sonnet-5-6 | medium, high | first try, matches the plan and the reference | cc037cf |
+| release:3 | top | opus | claude-opus-5-6 | high, high | first try, matches the plan (notes 6 to 8) | dcf34da |
 
 ## Notes
 
@@ -37,3 +42,6 @@ One row per dispatch. The orchestrator re-runs every gate itself, compares each 
 3. If proof check 4 fails, up to 200 characters of raw output go into `docs/gates/connector-proof.md`. Read the report before committing it. If a `flyctl` command fails partway, the run stops without writing a report, so keep the console output.
 4. Vitest fails with "failed to find the runner" when the shell's folder starts with a lowercase `c:`. Change to the same folder with an uppercase `C:` and run it again.
 5. If Gemini or Deepgram is down when the daily run prepares a waiting couple, its stock or silent lines are saved and never retried. Before the owner settles the gift swap couple (gate C4), check that Dot speaks. If she doesn't, delete that couple's folder in the registry's scripts folder and run the daily job again, but never between 09:00 and 17:00 WAT on January 1.
+6. Two rows of `npm run live` can pass without proving anything: "chapel can't reach the owner page" and "chapel has no Box connector" also pass if the `flyctl` command itself fails. On the first real run (gate C1), check that `flyctl` printed no errors before trusting them.
+7. `npm run job -- rehearse` doesn't check whether the rehearsal on the Sprite succeeded. If it crashes after an earlier good one, the old recordings are copied back and the command still exits 0. Read the output and look for `fallbacks: 0` at the end.
+8. The first rehearsal must include `potluck`, because the copy back looks for its script. Running it with no couple named covers all of them.
