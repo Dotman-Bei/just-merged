@@ -30,9 +30,9 @@ No API key has to be stored on this computer. All three live in Fly's connectors
 
 | # | Gate | Tier | Tools | What the user does | Risk | Can run | Status |
 |---|---|---|---|---|---|---|---|
-| P1 | Install flyctl (`scaffold-proof:5` step 1) | A | PowerShell: `iwr https://fly.io/install.ps1 -useb \| iex` | nothing | Low. The script was read first: it downloads flyctl 0.5.44 from Fly's GitHub releases (`flyctl_0.5.44_Windows_x86_64.zip`, 55 MB), unpacks it into `.fly\bin` in the user's home folder and adds that folder to the user's PATH. No admin rights | **now** | pending |
-| P2 | Sign flyctl in (`scaffold-proof:5` step 1) | B | `flyctl auth login`, then `flyctl auth whoami` | signs in on the page that opens in the browser | Low. Leaves a sign-in token in `.fly` in the home folder, outside the repo | after P1 | pending |
-| P3 | Set the organization (`scaffold-proof:5` step 2) | A | `flyctl orgs list`, then a line in `.env` | nothing | None. See note 1 | name: after P2. File: after `scaffold-proof:1` | pending |
+| P1 | Install flyctl (`scaffold-proof:5` step 1) | A | PowerShell: `iwr https://fly.io/install.ps1 -useb \| iex` | nothing | Low. The script was read first: it downloads flyctl 0.5.44 from Fly's GitHub releases (`flyctl_0.5.44_Windows_x86_64.zip`, 55 MB), unpacks it into `.fly\bin` in the user's home folder and adds that folder to the user's PATH. No admin rights | n/a | **done** 12-30: `flyctl version` says 0.5.44, and it is on the user's PATH |
+| P2 | Sign flyctl in (`scaffold-proof:5` step 1) | B | `flyctl auth login`, then `flyctl auth whoami` | signs in on the page that opens in the browser | Low. Leaves a sign-in token in `.fly` in the home folder, outside the repo | n/a | **done** 12-30: the user approved it in the browser, and `flyctl auth whoami` shows the user's own account |
+| P3 | Set the organization (`scaffold-proof:5` step 2) | A | `flyctl orgs list`, then a line in `.env` | nothing | None. See note 1 | file: after `scaffold-proof:1` | **name found** 12-30, see note 1. The file is pending |
 | P4 | Check that Sprites 2 is on (`scaffold-proof:5` step 3) | A | Chrome, looking only | nothing | None | n/a | **done** 12-30: it was already on, nothing was changed |
 | P5 | Create the two Sprites (`scaffold-proof:5` step 4) | A | `npm run sprites` | nothing | Starts using the $5 monthly allowance. Limits of $3 and $1 are set on creation | after P3 and `scaffold-proof:3` | pending |
 | P6 | Give the Sprites their connectors (`scaffold-proof:5` steps 5 and 6) | B | Chrome on each connector's page, then `npm run sprites` | reviews each page and presses **Save**, three times | Medium: this decides who can reach Box. One label each: Box `registry`, Gemini `just-merged`, Deepgram `just-merged`. **Allow all sprites** off on all three | after P5 | pending |
@@ -63,9 +63,9 @@ Times are WAT.
 
 ## Notes
 
-1. **`.env` waits for `scaffold-proof:1`.** That task creates `.env.example`, which `.env` is copied from, and the `.gitignore` that keeps `.env` out of git. Until then git would offer to commit the file. The organization's name is looked up now and the file is written once that task is in. If `flyctl orgs list` and the dashboard show different short names, use the one in the dashboard's own `fly sprites create -o` command.
+1. **`.env` waits for `scaffold-proof:1`.** That task creates `.env.example`, which `.env` is copied from, and the `.gitignore` that keeps `.env` out of git. Until then git would offer to commit the file. The organization's name is looked up now and the file is written once that task is in. **Put the dashboard's short name in `FLY_ORG`, not the `personal` that `flyctl orgs list` shows.** It is the one in the dashboard's address and in its `fly sprites create -o` command. flyctl accepts both, but `scripts/fly.ts` also builds the clerk's web address from it, and Fly's pattern for that is `SERVICE--SPRITE--default--ORG.sprites.app`. With `personal`, the live check "A stranger can't call the clerk" would most likely ask an address that doesn't exist, and fail.
 2. **Restart VS Code after P1.** Programs that are already open keep the old PATH, and so do their terminals. The deploy scripts start `flyctl` by name, so the session that runs them must start after the restart.
-3. **Which account posts?** C10 needs one on X, Bluesky, LinkedIn or Reddit. The user has not named it yet. It is needed by C7, on Jan 1 before 16:00.
+3. **The post goes on X** (the user, 12-30). This is a plan, not a yes to publish: C10 still asks. Before then, check that Chrome is signed in to the right X account.
 4. **Before C9:** the runsheet names the Fly organization, which contains the user's name. The user already decided on 12-30 that the email address in the commit history stays.
 
 ## Log
@@ -73,3 +73,6 @@ Times are WAT.
 | When (WAT) | Gate | What happened |
 |---|---|---|
 | 2026-12-30 11:55 | P4 | Looked at the organization's Settings in Chrome. Sprites 2 was already on. Nothing was clicked except navigation |
+| 2026-12-30 12:00 | P1 | The user said yes to P1, P2 and the name lookup in P3. Ran Fly's install script. flyctl 0.5.44 is in `.fly\bin` in the home folder |
+| 2026-12-30 12:08 | P2 | Started `flyctl auth login`; the user approved it in Chrome. It takes two buttons: **Continue as**, then **Send to terminal** |
+| 2026-12-30 12:10 | P3 | Looked up the name with `flyctl orgs list` and tried both names with `flyctl sprites list`, which changes nothing. `.env` was not written |
