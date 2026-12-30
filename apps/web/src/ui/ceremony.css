@@ -24,7 +24,7 @@
 
 .blood { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 clamp(20px, 4vw, 64px); }
 .blood-number { font: 400 clamp(130px, 30vw, 430px)/0.95 var(--fat); letter-spacing: -0.05em; }
-.blood-number small { font-size: 0.42em; }
+.blood-number small { margin-left: 0.07em; font-size: 0.42em; }
 .blood > div { display: grid; justify-items: start; gap: 28px; max-width: 480px; }
 
 .vows { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); }
@@ -68,7 +68,7 @@
 .speak-button { position: relative; display: grid; flex: none; place-items: center; width: clamp(148px, 17vw, 236px); aspect-ratio: 1; padding: 0; color: var(--yellow); background: none; border: 0; border-radius: 50%; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .speak-button > * { grid-area: 1 / 1; }
 .speak-button .burst { fill: var(--ink); transition: transform 0.2s ease-out, fill 0.2s; }
-.speak-button span { position: relative; width: 58%; font: 400 clamp(20px, 2.3vw, 33px)/1 var(--fat); }
+.speak-button span { position: relative; width: 74%; font: 400 clamp(20px, 2.3vw, 33px)/1 var(--fat); }
 .speak-button:hover .burst { transform: rotate(8deg); }
 .speak-down .burst { transform: scale(0.93); }
 .speak-live .burst { fill: var(--red); animation: spin 5s linear infinite; }
@@ -76,6 +76,20 @@
 .speak-words { max-width: 30em; }
 .speak-notice { margin-top: 10px; font-size: 16px; }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+/* Only an objection has an .answer row, and all of it fits in a 1440 by 900 window. "npm run fits" measures it. */
+@media (min-width: 761px) {
+  .ceremony:has(.answer) .stage { gap: 10px; min-height: clamp(200px, 17.5vw, 252px); padding-block: 20px; }
+  .ceremony:has(.answer) .dot-says { gap: 10px; }
+  .ceremony:has(.answer) .quote { font-size: clamp(27px, 3.5vw, 51px); }
+  .ceremony:has(.answer) .quote-long { font-size: clamp(27px, 2.5vw, 36px); }
+  .ceremony:has(.answer) .booth { padding-block: 20px 28px; }
+  .ceremony:has(.answer) :is(.choice-older, .choice-newer) { gap: 8px; min-height: 0; padding-block: 22px; }
+  .ceremony:has(.answer) .choice-text { font-size: clamp(26px, 3.1vw, 45px); }
+  .answer { margin-top: 16px; padding-top: 16px; }
+  .speak-button { width: clamp(148px, 12.2vw, 176px); }
+  .speak-button span { font-size: clamp(20px, 1.8vw, 26px); }
+}
 
 .last-call { display: grid; justify-items: center; gap: 32px; }
 .answers { width: 100%; max-width: 1000px; border-top: var(--rule); }

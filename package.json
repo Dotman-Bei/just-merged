@@ -12,6 +12,7 @@
     "proof": "tsx scripts/proof.ts",
     "build": "tsx scripts/build.ts",
     "local": "tsx scripts/local.ts",
+    "fits": "tsx scripts/fits.ts",
     "deploy": "tsx scripts/deploy.ts",
     "job": "tsx scripts/jobs.ts",
     "live": "tsx scripts/live.ts"
@@ -25,6 +26,7 @@
     "@vitejs/plugin-react": "6.4.0",
     "esbuild": "0.28.2",
     "happy-dom": "21.0.4",
+    "playwright-core": "1.66.1",
     "tsx": "4.23.18",
     "typescript": "7.1.2",
     "vite": "8.4.6",
