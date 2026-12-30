@@ -2417,7 +2417,7 @@
       "commit": "feat(chapel): marry two pasted texts without keeping them",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "drive-thru:2",
@@ -2592,7 +2592,7 @@
       "commit": "feat(registry): write the wedding column",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "wedding-column:2",
