@@ -42,12 +42,20 @@ describe("the built servers", () => {
       FILINGS_PER_VISITOR: "1",
       ANSWERS: "1",
       ANSWERS_PER_VISITOR: "1",
+      DRIVE_THRUS: "1",
+      DRIVE_THRUS_PER_VISITOR: "1",
     });
     expect(await (await fetch(`${url}/wedding/potluck`)).text()).toContain('id="root"');
     expect(await (await fetch(`${url}/api/couples`)).json()).toHaveLength(4);
     expect(await (await fetch(`${url}/api/registry`)).json()).toEqual({ list: null, stale: true });
     expect((await fetch(`${url}/api/nothing-here`)).status).toBe(404);
     expect(existsSync("dist/chapel/rehearse.mjs")).toBe(true);
+    const window = await fetch(`${url}/api/drive-thru`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ older: "Meet at 5", newer: "" }),
+    });
+    expect(await window.json()).toEqual({ status: "problem", problem: "empty" });
   });
 
   it("registry serves the owner page and the clerk on separate ports", async () => {

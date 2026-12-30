@@ -17,6 +17,8 @@ const site = (changes: Record<string, unknown> = {}): typeof fetch => {
     "/api/finish": { downloads: { merged: "/m.docx" } },
     "/api/file": { status: "filed", number: "0004" },
     "/m.docx": {},
+    "/api/drive-thru": { status: "open", view: { objections: [{ id: 1 }] } },
+    "/api/drive-thru/finish": { mergedText: "Trip\nMeet at 6 pm\nBring snacks\n" },
     "/api/registry": { stale: false, list: { finished: [], waiting: [], folderLink: "https://box/s" } },
     ...changes,
   };

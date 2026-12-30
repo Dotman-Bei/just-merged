@@ -1,5 +1,5 @@
 import { mkdirSync, writeFileSync } from "node:fs";
-import type { Answer, FileAnswer, FinishView, PublicList } from "@jm/shared/api";
+import type { Answer, DriveThruFinish, DriveThruOpening, FileAnswer, FinishView, PublicList } from "@jm/shared/api";
 import type { CeremonyView } from "@jm/shared/ceremony";
 import { CHAPEL, DAILY, OWNER_URL, REGISTRY } from "./config.ts";
 import { type Fly, isMain, openFly } from "./fly.ts";
@@ -70,6 +70,15 @@ export async function checkLive(fly: Fly, fetchLike: typeof fetch, folderLink: s
       return [recorded && download.ok, `No. ${answer.number} on file in ${seconds} s, both Sprites agree; ${voice}`];
     });
   }
+  await check("The drive-thru marries two texts and files nothing", async () => {
+    const boxes = { older: "Trip\nMeet at 5 pm\nBring snacks", newer: "Trip\nMeet at 6 pm\nBring snacks" };
+    const opening = await post<DriveThruOpening>("/api/drive-thru", boxes);
+    if (opening.status !== "open") return [false, opening.problem];
+    const choices = opening.view.objections.map((o) => ({ objection: o.id, choice: "newer" }));
+    const { mergedText } = await post<DriveThruFinish>("/api/drive-thru/finish", { ...boxes, choices });
+    return [mergedText === "Trip\nMeet at 6 pm\nBring snacks\n", `${choices.length} objection, merged text returned`];
+  });
+
   await check("A wedding reached Box", async () => [filed === 1, `${filed} filed`]);
 
   await check("The registry's list reaches the public page", async () => {

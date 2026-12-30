@@ -6,6 +6,7 @@ import { serveStatic } from "@hono/node-server/serve-static";
 import type { Hono } from "hono";
 import { Registry } from "../apps/chapel/src/registry.ts";
 import { chapelApp } from "../apps/chapel/src/app.ts";
+import { addDriveThru } from "../apps/chapel/src/drive-thru.ts";
 import { clerkApp } from "../apps/registry/src/clerk.ts";
 import { stockAnnouncement } from "../apps/registry/src/column.ts";
 import { runDaily } from "../apps/registry/src/daily.ts";
@@ -50,7 +51,7 @@ export async function pretend(): Promise<Local> {
   let hours = 0;
   const hourLater = (): Date => new Date((hours += 1) * 3_600_000);
   const everything = { wakes: 9_999, filings: 9_999, filingsPerVisitor: 9_999 };
-  const chapel = chapelApp({
+  const tools = {
     registry: new Registry(gateway, limits, everything, join(folder, "weddings.json"), hourLater),
     ears,
     shelf: new ScriptShelf(join(folder, "lobby")),
@@ -58,7 +59,10 @@ export async function pretend(): Promise<Local> {
     answers: 9_999,
     answersPerVisitor: 9_999,
     visitorHeader: null,
-  });
+  };
+  const chapel = chapelApp(tools);
+  const silent = (): Promise<never> => Promise.reject(new Error("no connectors here"));
+  addDriveThru(chapel, { ...tools, writer: { model: "none", writeJson: silent }, voice: { speak: silent }, weddings: 9_999, weddingsPerVisitor: 9_999 });
   return { chapel, owner: ownerApp(filing, ears, new ScriptShelf(join(folder, "waiting"))) };
 }
 

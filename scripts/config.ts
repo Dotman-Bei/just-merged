@@ -22,5 +22,7 @@ export const LIMITS = {
     FILINGS_PER_VISITOR: "10",
     ANSWERS: "400",
     ANSWERS_PER_VISITOR: "20",
+    DRIVE_THRUS: "40",
+    DRIVE_THRUS_PER_VISITOR: "3",
   },
 } as const;
