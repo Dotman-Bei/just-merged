@@ -1,0 +1,2080 @@
+{
+  "project": "just-merged",
+  "spec": "docs/superpowers/specs/2026-12-30-just-merged-design.md",
+  "subsystems": [
+    "scaffold-proof",
+    "merge",
+    "shared",
+    "registry",
+    "chapel",
+    "frontend-data",
+    "release",
+    "drive-thru",
+    "wedding-column"
+  ],
+  "tasks": [
+    {
+      "id": "scaffold-proof:1",
+      "subsystem": "scaffold-proof",
+      "title": "Workspace and settings",
+      "plan": "docs/superpowers/plans/2026-12-30-scaffold-proof.md",
+      "depends_on": [],
+      "effort": "low",
+      "files": {
+        "create": [
+          "package.json",
+          "tsconfig.json",
+          "vitest.config.ts",
+          ".gitignore",
+          ".gitattributes",
+          ".env.example",
+          "LICENSE",
+          "packages/merge/package.json",
+          "packages/shared/package.json",
+          "packages/content/package.json",
+          "apps/chapel/package.json",
+          "apps/registry/package.json",
+          "apps/web/package.json",
+          "packages/shared/src/env.ts",
+          "package-lock.json"
+        ],
+        "modify": [],
+        "test": [
+          "packages/shared/test/env.test.ts"
+        ]
+      },
+      "provides": [
+        "@jm/shared/env: const maybe: (name: string) => string | null",
+        "@jm/shared/env: need(name: string): string"
+      ],
+      "requires": [],
+      "gate": {
+        "run": "npm run gate -- packages/shared/test/env.test.ts",
+        "expect": "PASS"
+      },
+      "commit": "chore: set up the workspace",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "scaffold-proof:2",
+      "subsystem": "scaffold-proof",
+      "title": "Connector clients",
+      "plan": "docs/superpowers/plans/2026-12-30-scaffold-proof.md",
+      "depends_on": [
+        "scaffold-proof:1"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [
+          "packages/shared/src/gateway.ts",
+          "packages/shared/src/gemini.ts",
+          "packages/shared/src/deepgram.ts",
+          "packages/shared/src/box.ts"
+        ],
+        "modify": [],
+        "test": [
+          "packages/shared/test/services.test.ts"
+        ]
+      },
+      "provides": [
+        "@jm/shared/gateway: class Gateway { readonly service: string; constructor(service: string, base: string, fetchLike?: FetchLike); send(path: string, init: RequestInit, timeoutMs: number): Promise<Response>; ok(path: string, init: RequestInit, timeoutMs: number): Promise<Response> }",
+        "@jm/shared/gateway: type FetchLike = (url: string, init?: RequestInit) => Promise<Response>",
+        "@jm/shared/gateway: class ServiceError extends Error { readonly service: string; readonly status: number | null; constructor(service: string, status: number | null) }",
+        "@jm/shared/gemini: const GEMINI_GAP_MS = 5000",
+        "@jm/shared/gemini: interface Writer { readonly model: string; writeJson(prompt: string, schema: JsonSchema, timeoutMs: number): Promise<unknown> }",
+        "@jm/shared/gemini: type GeminiApi = \"generateContent\" | \"interactions\"",
+        "@jm/shared/gemini: type JsonSchema = Record<string, unknown>",
+        "@jm/shared/gemini: class Gemini implements Writer { readonly model: string; constructor(gateway: Gateway, model: string, api: GeminiApi); writeJson(prompt: string, schema: JsonSchema, timeoutMs: number): Promise<unknown> }",
+        "@jm/shared/gemini: paced(writer: Writer, gapMs?: number): Writer",
+        "@jm/shared/deepgram: class Deepgram implements Voice, Ears { constructor(gateway: Gateway); speak(text: string): Promise<Uint8Array>; listen(audio: Uint8Array, contentType: string, hints: readonly string[]): Promise<string> }",
+        "@jm/shared/deepgram: const VOICE_MODEL = \"aura-2-janus-en\"",
+        "@jm/shared/deepgram: interface Voice { speak(text: string): Promise<Uint8Array> }",
+        "@jm/shared/deepgram: interface Ears { listen(audio: Uint8Array, contentType: string, hints: readonly string[]): Promise<string> }",
+        "@jm/shared/box: interface Uploaded { id: string; existed: boolean }",
+        "@jm/shared/box: class Box implements FileCabinet { constructor(gateway: Gateway); list(folderId: string): Promise<BoxItem[]>; download(fileId: string): Promise<Uint8Array>; ensureFolder(parentId: string, name: string): Promise<string>; upload(parentId: string, name: string, bytes: Uint8Array, modifiedAt?: string): Promise<Uploaded> }",
+        "@jm/shared/box: interface FileCabinet { list(folderId: string): Promise<BoxItem[]>; download(fileId: string): Promise<Uint8Array>; ensureFolder(parentId: string, name: string): Promise<string>; upload(parentId: string, name: string, bytes: Uint8Array, modifiedAt?: string): Promise<Uploaded> }",
+        "@jm/shared/box: interface BoxItem { id: string; type: \"file\" | \"folder\" | \"web_link\"; name: string; modifiedAt: string | null }"
+      ],
+      "requires": [],
+      "gate": {
+        "run": "npm run gate -- packages/shared/test/services.test.ts",
+        "expect": "PASS"
+      },
+      "commit": "feat: add the Gemini, Deepgram and Box clients",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "scaffold-proof:3",
+      "subsystem": "scaffold-proof",
+      "title": "Sprite commands and setup",
+      "plan": "docs/superpowers/plans/2026-12-30-scaffold-proof.md",
+      "depends_on": [
+        "scaffold-proof:1"
+      ],
+      "effort": "medium",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "scripts/config.ts",
+          "scripts/fly.ts",
+          "scripts/setup.ts"
+        ],
+        "modify": [],
+        "test": [
+          "scripts/test/fake-fly.ts",
+          "scripts/test/setup.test.ts"
+        ]
+      },
+      "provides": [
+        "scripts/config: const LIMITS: { readonly registry: { readonly FRESH_PER_DAY: \"40\" }; readonly chapel: { readonly REGISTRY_WAKES: \"150\"; readonly FILINGS: \"200\"; readonly FILINGS_PER_VISITOR: \"10\"; readonly ANSWERS: \"400\"; readonly ANSWERS_PER_VISITOR: \"20\" } }",
+        "scripts/config: const DAILY = \"daily-wedding\"",
+        "scripts/config: const CLERK_URL = \"http://clerk--registry.sprite.internal\"",
+        "scripts/config: const REGISTRY: { readonly name: \"registry\"; readonly label: \"registry\"; readonly idle: \"15s\"; readonly dollars: \"1\" }",
+        "scripts/config: const OWNER_URL = \"http://http--registry.sprite.internal\"",
+        "scripts/config: const CHAPEL: { readonly name: \"chapel\"; readonly label: \"chapel\"; readonly idle: \"30s\"; readonly dollars: \"3\" }",
+        "scripts/config: const GRANT = \"chapel-to-clerk\"",
+        "scripts/config: const HOME = \"/home/sprite/app\"",
+        "scripts/fly: openFly(): Fly",
+        "scripts/fly: interface Ran { code: number; out: string }",
+        "scripts/fly: const isMain: (url: string) => boolean",
+        "scripts/fly: loadSettings(): void",
+        "scripts/fly: class Fly { constructor(run: Run, org: string); try(command: string, ...args: string[]): Ran; must(command: string, ...args: string[]): string; sh(sprite: string, script: string, env?: Record<string, string>, timeout?: string): Ran; mustSh(sprite: string, script: string, env?: Record<string, string>, timeout?: string): string; gateway(sprite: string, service: string): string | null; mustGateway(sprite: string, service: string): string; url(sprite: string): string; serviceUrl(sprite: string, service: string): string; service(sprite: string, name: string, port: number, env: Record<string, string>, command: readonly string[], cwd?: string): void }",
+        "scripts/fly: type Run = (args: readonly string[]) => Ran",
+        "scripts/fly: const flyctl: Run",
+        "scripts/setup: const NODE_SCRIPT: string",
+        "scripts/setup: setUp(fly: Fly, say: (line: string) => void): void",
+        "scripts/test/fake-fly: fakeFly(answers?: [RegExp, string | Ran][]): { fly: Fly; commands: string[] }",
+        "scripts/test/fake-fly: const connected: (service: string) => string",
+        "scripts/test/fake-fly: const failed: Ran"
+      ],
+      "requires": [],
+      "gate": {
+        "run": "npm run gate -- scripts/test/setup.test.ts",
+        "expect": "PASS"
+      },
+      "commit": "feat: script the two Sprites, their limits and the one grant",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "scaffold-proof:4",
+      "subsystem": "scaffold-proof",
+      "title": "Connector proof scripts",
+      "plan": "docs/superpowers/plans/2026-12-30-scaffold-proof.md",
+      "depends_on": [
+        "scaffold-proof:1",
+        "scaffold-proof:2",
+        "scaffold-proof:3"
+      ],
+      "effort": "high",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "scripts/bundle.ts",
+          "scripts/probe.ts",
+          "scripts/proof.ts"
+        ],
+        "modify": [],
+        "test": [
+          "scripts/test/proof.test.ts"
+        ]
+      },
+      "provides": [
+        "scripts/bundle: const bundle: (entryPoints: Record<string, string>, outdir: string) => Promise<import(\"esbuild\").BuildResult<{ entryPoints: Record<string, string>; outdir: string; bundle: true; platform: \"node\"; target: string; format: \"esm\"; outExtension: { \".js\": string }; logLevel: \"warning\" }>>",
+        "scripts/proof: const MUST_PASS: number[]",
+        "scripts/proof: type Verdict = \"PASS\" | \"FAIL\" | \"PENDING\"",
+        "scripts/proof: interface Row { verdict: Verdict; detail: string }",
+        "scripts/proof: const REPORT = \"docs/gates/connector-proof.md\"",
+        "scripts/proof: type Visit = (url: string, headers: Record<string, string>) => Promise<Record<string, string>>",
+        "scripts/proof: trustedHeaders(visit: Visit, url: string): Promise<string[]>",
+        "scripts/proof: prove(fly: Fly, model: string, visit: Visit, say: (line: string) => void): Promise<Rows>",
+        "scripts/proof: readReport(markdown: string): Rows",
+        "scripts/proof: const writeReport: (rows: Rows, when: Date) => string",
+        "scripts/proof: type Rows = Record<number, Row>",
+        "scripts/proof: const problems: (rows: Rows) => string[]",
+        "scripts/proof: const CHECKS: Record<number, string>"
+      ],
+      "requires": [
+        "@jm/shared/box: class Box implements FileCabinet { constructor(gateway: Gateway); list(folderId: string): Promise<BoxItem[]>; download(fileId: string): Promise<Uint8Array>; ensureFolder(parentId: string, name: string): Promise<string>; upload(parentId: string, name: string, bytes: Uint8Array, modifiedAt?: string): Promise<Uploaded> }",
+        "@jm/shared/deepgram: class Deepgram implements Voice, Ears { constructor(gateway: Gateway); speak(text: string): Promise<Uint8Array>; listen(audio: Uint8Array, contentType: string, hints: readonly string[]): Promise<string> }",
+        "@jm/shared/env: need(name: string): string",
+        "@jm/shared/gateway: class Gateway { readonly service: string; constructor(service: string, base: string, fetchLike?: FetchLike); send(path: string, init: RequestInit, timeoutMs: number): Promise<Response>; ok(path: string, init: RequestInit, timeoutMs: number): Promise<Response> }",
+        "@jm/shared/gemini: class Gemini implements Writer { readonly model: string; constructor(gateway: Gateway, model: string, api: GeminiApi); writeJson(prompt: string, schema: JsonSchema, timeoutMs: number): Promise<unknown> }",
+        "@jm/shared/gemini: type GeminiApi = \"generateContent\" | \"interactions\"",
+        "scripts/config: const CHAPEL: { readonly name: \"chapel\"; readonly label: \"chapel\"; readonly idle: \"30s\"; readonly dollars: \"3\" }",
+        "scripts/config: const CLERK_URL = \"http://clerk--registry.sprite.internal\"",
+        "scripts/config: const HOME = \"/home/sprite/app\"",
+        "scripts/config: const OWNER_URL = \"http://http--registry.sprite.internal\"",
+        "scripts/config: const REGISTRY: { readonly name: \"registry\"; readonly label: \"registry\"; readonly idle: \"15s\"; readonly dollars: \"1\" }",
+        "scripts/fly: class Fly { constructor(run: Run, org: string); try(command: string, ...args: string[]): Ran; must(command: string, ...args: string[]): string; sh(sprite: string, script: string, env?: Record<string, string>, timeout?: string): Ran; mustSh(sprite: string, script: string, env?: Record<string, string>, timeout?: string): string; gateway(sprite: string, service: string): string | null; mustGateway(sprite: string, service: string): string; url(sprite: string): string; serviceUrl(sprite: string, service: string): string; service(sprite: string, name: string, port: number, env: Record<string, string>, command: readonly string[], cwd?: string): void }",
+        "scripts/fly: const isMain: (url: string) => boolean",
+        "scripts/fly: openFly(): Fly",
+        "scripts/test/fake-fly: const connected: (service: string) => string",
+        "scripts/test/fake-fly: const failed: Ran",
+        "scripts/test/fake-fly: fakeFly(answers?: [RegExp, string | Ran][]): { fly: Fly; commands: string[] }"
+      ],
+      "gate": {
+        "run": "npm run gate -- scripts/test/proof.test.ts",
+        "expect": "PASS"
+      },
+      "commit": "feat: add the connector proof",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "scaffold-proof:5",
+      "subsystem": "scaffold-proof",
+      "title": "Create the Sprites and grant the connectors",
+      "plan": "docs/superpowers/plans/2026-12-30-scaffold-proof.md",
+      "depends_on": [
+        "scaffold-proof:3"
+      ],
+      "effort": "medium",
+      "model_tier": "top",
+      "files": {
+        "create": [],
+        "modify": [],
+        "test": []
+      },
+      "provides": [],
+      "requires": [],
+      "gate": {
+        "run": "npm run sprites",
+        "expect": "grant: chapel may call clerk on registry"
+      },
+      "commit": "chore: create the Sprites",
+      "human_gate": true,
+      "gate_profile": "account",
+      "allow_empty": true,
+      "status": "pending"
+    },
+    {
+      "id": "scaffold-proof:6",
+      "subsystem": "scaffold-proof",
+      "title": "Run the connector proof",
+      "plan": "docs/superpowers/plans/2026-12-30-scaffold-proof.md",
+      "depends_on": [
+        "scaffold-proof:4",
+        "scaffold-proof:5"
+      ],
+      "effort": "high",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "docs/gates/connector-proof.md"
+        ],
+        "modify": [],
+        "test": []
+      },
+      "provides": [],
+      "requires": [],
+      "gate": {
+        "run": "npm run proof -- check",
+        "expect": "CONNECTOR PROOF: PASS"
+      },
+      "commit": "docs: record the connector proof",
+      "human_gate": true,
+      "gate_profile": "deploy",
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "merge:1",
+      "subsystem": "merge",
+      "title": "Words and lines",
+      "plan": "docs/superpowers/plans/2026-12-30-merge.md",
+      "depends_on": [
+        "scaffold-proof:1"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [
+          "packages/merge/src/types.ts",
+          "packages/merge/src/words.ts",
+          "packages/merge/src/text.ts"
+        ],
+        "modify": [],
+        "test": [
+          "packages/merge/test/words.test.ts"
+        ]
+      },
+      "provides": [
+        "@jm/merge/types: interface Entry { kind: EntryKind; older: number | null; newer: number | null; objection: number | null }",
+        "@jm/merge/types: type Side = \"older\" | \"newer\"",
+        "@jm/merge/types: interface BloodTest { verdict: \"related\" | \"identical\" | \"contains\" | \"unrelated\"; keep: Side | null; percent: number }",
+        "@jm/merge/types: interface CertificateTotals { olderLines: number; newerLines: number; mergedLines: number; shared: number; reworded: number; settled: number; olderOnly: number; newerOnly: number }",
+        "@jm/merge/types: interface Stamp { number: string; filedAt: string }",
+        "@jm/merge/types: type EntryKind = \"shared\" | \"reworded\" | \"objection\" | \"older-only\" | \"newer-only\"",
+        "@jm/merge/types: type LineKind = \"heading\" | \"paragraph\" | \"item\"",
+        "@jm/merge/types: interface DocLine { kind: LineKind; level: number; text: string }",
+        "@jm/merge/types: interface Certificate { title: string; names: FileNames; entries: CertificateEntry[]; totals: CertificateTotals }",
+        "@jm/merge/types: interface Objection { id: number; olderText: string; newerText: string; reason: \"similar\" | \"same-spot\"; numbersDiffer: boolean; staged: boolean }",
+        "@jm/merge/types: interface CertificateEntry { kind: EntryKind; olderLine: number | null; newerLine: number | null; olderText: string | null; newerText: string | null; kept: string[]; choice: Choice | null }",
+        "@jm/merge/types: interface FileNames { older: string; newer: string }",
+        "@jm/merge/types: interface MergePlan { bloodTest: BloodTest; entries: Entry[]; objections: Objection[] }",
+        "@jm/merge/types: type Choice = Side | \"both\"",
+        "@jm/merge/types: type Choices = Record<number, Choice>",
+        "@jm/merge/words: overlap(a: readonly string[], b: readonly string[]): number",
+        "@jm/merge/words: sameWords(a: readonly string[], b: readonly string[]): boolean",
+        "@jm/merge/words: numbersIn(line: readonly string[]): string[]",
+        "@jm/merge/words: words(line: string): string[]",
+        "@jm/merge/text: toText(lines: readonly DocLine[]): string",
+        "@jm/merge/text: const tidy: (text: string) => string",
+        "@jm/merge/text: parseText(input: string): DocLine[]"
+      ],
+      "requires": [],
+      "gate": {
+        "run": "npm run gate -- packages/merge/test/words.test.ts",
+        "expect": "PASS"
+      },
+      "commit": "feat(merge): split lines into comparable words",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "merge:2",
+      "subsystem": "merge",
+      "title": "Matching and objections",
+      "plan": "docs/superpowers/plans/2026-12-30-merge.md",
+      "depends_on": [
+        "merge:1"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "packages/merge/src/plan.ts"
+        ],
+        "modify": [],
+        "test": [
+          "packages/merge/test/plan.test.ts"
+        ]
+      },
+      "provides": [
+        "@jm/merge/plan: planMerge(older: readonly DocLine[], newer: readonly DocLine[]): MergePlan"
+      ],
+      "requires": [
+        "@jm/merge/text: parseText(input: string): DocLine[]",
+        "@jm/merge/types: interface BloodTest { verdict: \"related\" | \"identical\" | \"contains\" | \"unrelated\"; keep: Side | null; percent: number }",
+        "@jm/merge/types: interface DocLine { kind: LineKind; level: number; text: string }",
+        "@jm/merge/types: interface Entry { kind: EntryKind; older: number | null; newer: number | null; objection: number | null }",
+        "@jm/merge/types: interface MergePlan { bloodTest: BloodTest; entries: Entry[]; objections: Objection[] }",
+        "@jm/merge/types: interface Objection { id: number; olderText: string; newerText: string; reason: \"similar\" | \"same-spot\"; numbersDiffer: boolean; staged: boolean }",
+        "@jm/merge/words: numbersIn(line: readonly string[]): string[]",
+        "@jm/merge/words: overlap(a: readonly string[], b: readonly string[]): number",
+        "@jm/merge/words: sameWords(a: readonly string[], b: readonly string[]): boolean",
+        "@jm/merge/words: words(line: string): string[]"
+      ],
+      "gate": {
+        "run": "npm run gate -- packages/merge/test/plan.test.ts",
+        "expect": "PASS"
+      },
+      "commit": "feat(merge): match lines and find objections",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "merge:3",
+      "subsystem": "merge",
+      "title": "Word files",
+      "plan": "docs/superpowers/plans/2026-12-30-merge.md",
+      "depends_on": [
+        "merge:1"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [
+          "packages/merge/src/docx-write.ts",
+          "packages/merge/src/docx-read.ts"
+        ],
+        "modify": [],
+        "test": [
+          "packages/merge/test/docx.test.ts"
+        ]
+      },
+      "provides": [
+        "@jm/merge/docx-write: writeDocx(lines: readonly DocLine[]): Uint8Array",
+        "@jm/merge/docx-read: readDocx(bytes: Uint8Array): DocxResult",
+        "@jm/merge/docx-read: type DocxResult = { ok: true; lines: DocLine[] } | { ok: false; reason: string }"
+      ],
+      "requires": [
+        "@jm/merge/text: parseText(input: string): DocLine[]",
+        "@jm/merge/text: const tidy: (text: string) => string",
+        "@jm/merge/text: toText(lines: readonly DocLine[]): string",
+        "@jm/merge/types: interface DocLine { kind: LineKind; level: number; text: string }"
+      ],
+      "gate": {
+        "run": "npm run gate -- packages/merge/test/docx.test.ts",
+        "expect": "PASS"
+      },
+      "commit": "feat(merge): read and write Word files",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "merge:4",
+      "subsystem": "merge",
+      "title": "Finish, recount and certificate",
+      "plan": "docs/superpowers/plans/2026-12-30-merge.md",
+      "depends_on": [
+        "merge:1",
+        "merge:2",
+        "merge:3"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "packages/merge/src/finish.ts",
+          "packages/merge/src/recount.ts",
+          "packages/merge/src/certificate.ts",
+          "packages/merge/src/wedding.ts"
+        ],
+        "modify": [],
+        "test": [
+          "packages/merge/test/recount.test.ts",
+          "packages/merge/test/certificate.test.ts",
+          "packages/merge/test/boundary.test.ts"
+        ]
+      },
+      "provides": [
+        "@jm/merge/finish: interface Finished { merged: DocLine[]; certificate: Certificate }",
+        "@jm/merge/finish: finishMerge(older: readonly DocLine[], newer: readonly DocLine[], plan: MergePlan, choices: Choices, title: string, names: FileNames): Finished",
+        "@jm/merge/recount: type Recount = { ok: true } | { ok: false; problem: string }",
+        "@jm/merge/recount: recount(older: readonly DocLine[], newer: readonly DocLine[], merged: readonly DocLine[], certificate: Certificate): Recount",
+        "@jm/merge/certificate: certificateLines(certificate: Certificate, stamp?: Stamp | null): DocLine[]",
+        "@jm/merge/wedding: marry(pair: Pair, choices: Choices): Wedding",
+        "@jm/merge/wedding: const certificateDocx: (certificate: Certificate, stamp?: Stamp | null) => Uint8Array",
+        "@jm/merge/wedding: const mergedDocx: (merged: readonly DocLine[]) => Uint8Array",
+        "@jm/merge/wedding: type Wedding = { ok: true; merged: DocLine[]; certificate: Certificate } | { ok: false; problem: string }",
+        "@jm/merge/wedding: interface Pair { title: string; names: FileNames; older: DocLine[]; newer: DocLine[] }"
+      ],
+      "requires": [
+        "@jm/merge/docx-write: writeDocx(lines: readonly DocLine[]): Uint8Array",
+        "@jm/merge/plan: planMerge(older: readonly DocLine[], newer: readonly DocLine[]): MergePlan",
+        "@jm/merge/text: parseText(input: string): DocLine[]",
+        "@jm/merge/text: toText(lines: readonly DocLine[]): string",
+        "@jm/merge/types: interface Certificate { title: string; names: FileNames; entries: CertificateEntry[]; totals: CertificateTotals }",
+        "@jm/merge/types: interface CertificateEntry { kind: EntryKind; olderLine: number | null; newerLine: number | null; olderText: string | null; newerText: string | null; kept: string[]; choice: Choice | null }",
+        "@jm/merge/types: type Choice = Side | \"both\"",
+        "@jm/merge/types: type Choices = Record<number, Choice>",
+        "@jm/merge/types: interface DocLine { kind: LineKind; level: number; text: string }",
+        "@jm/merge/types: interface FileNames { older: string; newer: string }",
+        "@jm/merge/types: interface MergePlan { bloodTest: BloodTest; entries: Entry[]; objections: Objection[] }",
+        "@jm/merge/types: interface Stamp { number: string; filedAt: string }"
+      ],
+      "gate": {
+        "run": "npm run gate -- packages/merge/test/recount.test.ts packages/merge/test/certificate.test.ts packages/merge/test/boundary.test.ts",
+        "expect": "PASS"
+      },
+      "commit": "feat(merge): build the merged file and recount every line",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "merge:5",
+      "subsystem": "merge",
+      "title": "The thirteen couples",
+      "plan": "docs/superpowers/plans/2026-12-30-merge.md",
+      "depends_on": [
+        "merge:1",
+        "merge:2",
+        "merge:4"
+      ],
+      "effort": "low",
+      "files": {
+        "create": [
+          "packages/content/src/couples.ts"
+        ],
+        "modify": [],
+        "test": [
+          "packages/content/test/couples.test.ts"
+        ]
+      },
+      "provides": [
+        "@jm/content/couples: const bookingFolder: (booking: BookingContent) => string",
+        "@jm/content/couples: interface BookingContent extends CoupleContent { date: string; expects: \"marries\" | \"waits\" }",
+        "@jm/content/couples: interface CoupleContent { id: string; title: string; olderName: string; newerName: string; olderModified: string; newerModified: string; olderText: string; newerText: string }",
+        "@jm/content/couples: interface CoupleLines { older: DocLine[]; newer: DocLine[] }",
+        "@jm/content/couples: const BOOKINGS: readonly BookingContent[]",
+        "@jm/content/couples: const LOBBY: readonly CoupleContent[]",
+        "@jm/content/couples: const linesOf: (couple: CoupleContent) => CoupleLines"
+      ],
+      "requires": [
+        "@jm/merge/plan: planMerge(older: readonly DocLine[], newer: readonly DocLine[]): MergePlan",
+        "@jm/merge/text: parseText(input: string): DocLine[]",
+        "@jm/merge/types: interface DocLine { kind: LineKind; level: number; text: string }",
+        "@jm/merge/wedding: marry(pair: Pair, choices: Choices): Wedding"
+      ],
+      "gate": {
+        "run": "npm run gate -- packages/content/test/couples.test.ts",
+        "expect": "PASS"
+      },
+      "commit": "feat(content): add the thirteen fictional couples",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "shared:1",
+      "subsystem": "shared",
+      "title": "Disk, Pacific time and daily limits",
+      "plan": "docs/superpowers/plans/2026-12-30-shared.md",
+      "depends_on": [
+        "scaffold-proof:1"
+      ],
+      "effort": "medium",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "packages/shared/src/disk.ts",
+          "packages/shared/src/pacific.ts",
+          "packages/shared/src/limits.ts"
+        ],
+        "modify": [],
+        "test": [
+          "packages/shared/test/limits.test.ts"
+        ]
+      },
+      "provides": [
+        "@jm/shared/disk: class DiskStore<T> { constructor(path: string, empty: () => T); read(): T; write(value: T): void; update<R>(change: (value: T) => R): R }",
+        "@jm/shared/pacific: const pacificMoment: (at: Date) => string",
+        "@jm/shared/pacific: const pacificDay: (at: Date) => string",
+        "@jm/shared/limits: class DailyLimits { constructor(path: string, now?: () => Date); take(charges: readonly Charge[]): boolean; used(name: string): number; visitor(address: string): string }",
+        "@jm/shared/limits: interface Charge { name: string; limit: number; amount?: number }"
+      ],
+      "requires": [],
+      "gate": {
+        "run": "npm run gate -- packages/shared/test/limits.test.ts",
+        "expect": "PASS"
+      },
+      "commit": "feat(shared): keep daily limits on disk",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "shared:2",
+      "subsystem": "shared",
+      "title": "Hearing an answer",
+      "plan": "docs/superpowers/plans/2026-12-30-shared.md",
+      "depends_on": [
+        "scaffold-proof:1",
+        "merge:1"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [
+          "packages/shared/src/spoken.ts",
+          "packages/shared/src/hear.ts"
+        ],
+        "modify": [],
+        "test": [
+          "packages/shared/test/hear.test.ts"
+        ]
+      },
+      "provides": [
+        "@jm/shared/spoken: const isSpokenNumber: (word: string) => boolean",
+        "@jm/shared/spoken: spokenNumbers(words: readonly string[]): string[]",
+        "@jm/shared/spoken: const digitsOf: (word: string) => string",
+        "@jm/shared/hear: hintsFor(lines: TwoLines): string[]",
+        "@jm/shared/hear: matchAnswer(transcript: string, lines: TwoLines): Choice | null",
+        "@jm/shared/hear: namesBothSides(sentence: string, lines: TwoLines): boolean",
+        "@jm/shared/hear: interface TwoLines { olderText: string; newerText: string }"
+      ],
+      "requires": [
+        "@jm/merge/types: type Choice = Side | \"both\"",
+        "@jm/merge/words: numbersIn(line: readonly string[]): string[]",
+        "@jm/merge/words: words(line: string): string[]"
+      ],
+      "gate": {
+        "run": "npm run gate -- packages/shared/test/hear.test.ts",
+        "expect": "PASS"
+      },
+      "commit": "feat(shared): match a spoken answer to a line",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "shared:3",
+      "subsystem": "shared",
+      "title": "The ceremony and Dot's lines",
+      "plan": "docs/superpowers/plans/2026-12-30-shared.md",
+      "depends_on": [
+        "scaffold-proof:2",
+        "merge:1",
+        "merge:2",
+        "merge:4",
+        "shared:2"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "packages/shared/src/ceremony.ts",
+          "packages/shared/src/stock.ts",
+          "packages/shared/src/check.ts",
+          "packages/shared/src/dot.ts"
+        ],
+        "modify": [],
+        "test": [
+          "packages/shared/test/dot.test.ts"
+        ]
+      },
+      "provides": [
+        "@jm/shared/ceremony: ceremonyFor(id: string, pair: Pair): Ceremony",
+        "@jm/shared/ceremony: interface DotLine { text: string; audio: string | null }",
+        "@jm/shared/ceremony: slotsFor(ceremony: Ceremony): string[]",
+        "@jm/shared/ceremony: interface CeremonyView extends Ceremony { script: DotScript }",
+        "@jm/shared/ceremony: const spokenName: (name: string) => string",
+        "@jm/shared/ceremony: interface DotScript { source: \"recorded\" | \"live\" | \"stock\"; lines: Record<string, DotLine> }",
+        "@jm/shared/ceremony: interface Ceremony { id: string; title: string; names: FileNames; bloodTest: BloodTest; vows: { older: string[]; newer: string[] }; objections: Objection[] }",
+        "@jm/shared/stock: const stockLines: (ceremony: Ceremony) => Record<string, string>",
+        "@jm/shared/check: const MAX_LINE = 240",
+        "@jm/shared/check: type LineCheck = { ok: true } | { ok: false; why: string }",
+        "@jm/shared/check: checkLine(line: string, known: Known): LineCheck",
+        "@jm/shared/check: interface Known { texts: readonly string[] }",
+        "@jm/shared/dot: recordLines(lines: Record<string, string>, voice: Voice): Promise<Record<string, Uint8Array | null>>",
+        "@jm/shared/dot: interface Written { lines: Record<string, string>; stock: string[]; model: string }",
+        "@jm/shared/dot: interface DotContext { ceremony: Ceremony; olderLines: readonly string[]; newerLines: readonly string[]; facts: readonly string[] }",
+        "@jm/shared/dot: const stockScript: (ceremony: Ceremony) => DotScript",
+        "@jm/shared/dot: writeLines(context: DotContext, writer: Writer, options: { takes: number; timeoutMs: number }): Promise<Written>"
+      ],
+      "requires": [
+        "@jm/merge/plan: planMerge(older: readonly DocLine[], newer: readonly DocLine[]): MergePlan",
+        "@jm/merge/text: parseText(input: string): DocLine[]",
+        "@jm/merge/types: interface BloodTest { verdict: \"related\" | \"identical\" | \"contains\" | \"unrelated\"; keep: Side | null; percent: number }",
+        "@jm/merge/types: interface FileNames { older: string; newer: string }",
+        "@jm/merge/types: interface Objection { id: number; olderText: string; newerText: string; reason: \"similar\" | \"same-spot\"; numbersDiffer: boolean; staged: boolean }",
+        "@jm/merge/wedding: interface Pair { title: string; names: FileNames; older: DocLine[]; newer: DocLine[] }",
+        "@jm/merge/words: words(line: string): string[]",
+        "@jm/shared/deepgram: interface Voice { speak(text: string): Promise<Uint8Array> }",
+        "@jm/shared/gemini: type JsonSchema = Record<string, unknown>",
+        "@jm/shared/gemini: interface Writer { readonly model: string; writeJson(prompt: string, schema: JsonSchema, timeoutMs: number): Promise<unknown> }",
+        "@jm/shared/hear: namesBothSides(sentence: string, lines: TwoLines): boolean",
+        "@jm/shared/spoken: const digitsOf: (word: string) => string",
+        "@jm/shared/spoken: const isSpokenNumber: (word: string) => boolean",
+        "@jm/shared/spoken: spokenNumbers(words: readonly string[]): string[]"
+      ],
+      "gate": {
+        "run": "npm run gate -- packages/shared/test/dot.test.ts",
+        "expect": "PASS"
+      },
+      "commit": "feat(shared): write, check and record Dot's lines",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "shared:4",
+      "subsystem": "shared",
+      "title": "Answers, network types and saved scripts",
+      "plan": "docs/superpowers/plans/2026-12-30-shared.md",
+      "depends_on": [
+        "scaffold-proof:2",
+        "merge:1",
+        "merge:4",
+        "shared:1",
+        "shared:2",
+        "shared:3"
+      ],
+      "effort": "high",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "packages/shared/src/api.ts",
+          "packages/shared/src/answers.ts",
+          "packages/shared/src/facts.ts",
+          "packages/shared/src/scripts.ts"
+        ],
+        "modify": [],
+        "test": [
+          "packages/shared/test/answers.test.ts",
+          "packages/shared/test/scripts.test.ts"
+        ]
+      },
+      "provides": [
+        "@jm/shared/api: interface WaitingCouple { id: string; title: string; names: FileNames; since: string; objections: number }",
+        "@jm/shared/api: interface Heard { heard: string | null; choice: Choice | null }",
+        "@jm/shared/api: interface FinishView { certificate: Certificate; downloads: Links }",
+        "@jm/shared/api: interface FinishedWedding { id: string; title: string; names: FileNames; date: string; settledBy: \"agent\" | \"owner\"; number: string; filedAt: string; certificate: Certificate; links: Links; announcement: string | null }",
+        "@jm/shared/api: type RefusedReason = \"bad_request\" | \"unknown_couple\" | \"bad_choices\" | \"original_changed\" | \"called_off\"",
+        "@jm/shared/api: interface PublicList { list: WeddingList | null; stale: boolean }",
+        "@jm/shared/api: interface TurnedAway { id: string; title: string; date: string; reason: string }",
+        "@jm/shared/api: interface Links { merged: string; certificate: string }",
+        "@jm/shared/api: interface Answer { objection: number; choice: Choice }",
+        "@jm/shared/api: interface Filed { status: \"filed\" | \"already_on_file\"; number: string; filedAt: string; links: Links; hashes: Hashes }",
+        "@jm/shared/api: interface FileRequest { coupleId: string; choices: Answer[] }",
+        "@jm/shared/api: interface Hashes { merged: string; certificate: string }",
+        "@jm/shared/api: interface CoupleCard { id: string; title: string; names: FileNames }",
+        "@jm/shared/api: interface WeddingList { finished: FinishedWedding[]; waiting: WaitingCouple[]; turnedAway: TurnedAway[]; visitorsToday: number; folderLink: string; asOf: string }",
+        "@jm/shared/api: type ClerkAnswer = Filed | { status: \"refused\"; reason: RefusedReason }",
+        "@jm/shared/api: type FileAnswer = ClerkAnswer | { status: \"unavailable\" } | { status: \"limit\" } | { status: \"mismatch\" }",
+        "@jm/shared/answers: choicesFor(objections: readonly Objection[], answers: readonly Answer[]): Choices | null",
+        "@jm/shared/answers: clipType(header: string | undefined): string | null",
+        "@jm/shared/answers: const hashesOf: (merged: readonly DocLine[], certificate: Certificate) => Hashes",
+        "@jm/shared/answers: readBody<K extends string>(value: unknown, keys: readonly K[]): Record<K, unknown> | null",
+        "@jm/shared/answers: const MAX_CLIP = 160000",
+        "@jm/shared/answers: readAnswers(value: unknown): Answer[] | null",
+        "@jm/shared/answers: hearAnswer(ears: Ears, clip: Uint8Array, type: string, objection: Objection): Promise<Heard>",
+        "@jm/shared/facts: changeFacts(names: FileNames, olderModified: string, newerModified: string): string[]",
+        "@jm/shared/scripts: class ScriptShelf { constructor(dir: string); save(id: string, written: { lines: Record<string, string>; stock: readonly string[]; model: string }, audio: Record<string, Uint8Array | null>, voice: string, now: Date): void; load(id: string, source: DotScript[\"source\"], audioUrl: (slot: string) => string): DotScript | null; audio(id: string, slot: string): Uint8Array<ArrayBuffer> | null }"
+      ],
+      "requires": [
+        "@jm/merge/types: interface Certificate { title: string; names: FileNames; entries: CertificateEntry[]; totals: CertificateTotals }",
+        "@jm/merge/types: type Choice = Side | \"both\"",
+        "@jm/merge/types: type Choices = Record<number, Choice>",
+        "@jm/merge/types: interface DocLine { kind: LineKind; level: number; text: string }",
+        "@jm/merge/types: interface FileNames { older: string; newer: string }",
+        "@jm/merge/types: interface Objection { id: number; olderText: string; newerText: string; reason: \"similar\" | \"same-spot\"; numbersDiffer: boolean; staged: boolean }",
+        "@jm/merge/wedding: const certificateDocx: (certificate: Certificate, stamp?: Stamp | null) => Uint8Array",
+        "@jm/merge/wedding: const mergedDocx: (merged: readonly DocLine[]) => Uint8Array",
+        "@jm/shared/ceremony: interface DotScript { source: \"recorded\" | \"live\" | \"stock\"; lines: Record<string, DotLine> }",
+        "@jm/shared/ceremony: const spokenName: (name: string) => string",
+        "@jm/shared/deepgram: interface Ears { listen(audio: Uint8Array, contentType: string, hints: readonly string[]): Promise<string> }",
+        "@jm/shared/disk: class DiskStore<T> { constructor(path: string, empty: () => T); read(): T; write(value: T): void; update<R>(change: (value: T) => R): R }",
+        "@jm/shared/hear: hintsFor(lines: TwoLines): string[]",
+        "@jm/shared/hear: matchAnswer(transcript: string, lines: TwoLines): Choice | null",
+        "@jm/shared/pacific: const pacificMoment: (at: Date) => string"
+      ],
+      "gate": {
+        "run": "npm run gate -- packages/shared/test/answers.test.ts packages/shared/test/scripts.test.ts",
+        "expect": "PASS"
+      },
+      "commit": "feat(shared): validate answers and define the network types",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "registry:1",
+      "subsystem": "registry",
+      "title": "Records, filing and the clerk",
+      "plan": "docs/superpowers/plans/2026-12-30-registry.md",
+      "depends_on": [
+        "scaffold-proof:2",
+        "merge:1",
+        "merge:2",
+        "merge:3",
+        "merge:4",
+        "merge:5",
+        "shared:1",
+        "shared:4"
+      ],
+      "effort": "high",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "apps/registry/src/records.ts",
+          "apps/registry/src/filing.ts",
+          "apps/registry/src/clerk.ts",
+          "apps/registry/src/seed.ts"
+        ],
+        "modify": [],
+        "test": [
+          "apps/registry/test/cabinet.ts",
+          "apps/registry/test/clerk.test.ts"
+        ]
+      },
+      "provides": [
+        "apps/registry/src/records: const waitingView: (couple: CoupleRecord, objections: number) => WaitingCouple",
+        "apps/registry/src/records: interface CoupleRecord { id: string; title: string; date: string; names: FileNames | null; status: \"filing\" | \"filed\" | \"waiting\" | \"turned-away\" | \"skipped\"; reason: string | null; pair: StoredPair | null; choices: Choices | null; settledBy: \"agent\" | \"owner\"; ticket: Ticket | null; wedding: FinishedWedding | null }",
+        "apps/registry/src/records: interface State { nextNumber: number; couples: Record<string, CoupleRecord>; visitors: VisitorRecord[] }",
+        "apps/registry/src/records: class Records { constructor(path: string); read(): State; update<R>(change: (state: State) => R): R; saveCouple(couple: CoupleRecord): void; couple(id: string): CoupleRecord | null; takeTicket(filedAt: string): Ticket; waiting(): CoupleRecord[] }",
+        "apps/registry/src/records: interface VisitorRecord { key: string; day: string; ticket: Ticket; mergedId: string | null; certificateId: string | null; hashes: Hashes }",
+        "apps/registry/src/records: const isOpen: (couple: CoupleRecord) => boolean",
+        "apps/registry/src/records: interface Ticket { number: string; filedAt: string }",
+        "apps/registry/src/records: interface StoredPair { title: string; names: FileNames; older: DocLine[]; newer: DocLine[]; olderModified: string; newerModified: string }",
+        "apps/registry/src/filing: class Filing { readonly options: FilingOptions; constructor(options: FilingOptions); now(): Date; folders(): Promise<FolderIds>; fileCouple(id: string, choices: Choices, settledBy: \"agent\" | \"owner\"): Promise<FinishedWedding | null>; fileVisitor(coupleId: string, answers: readonly Answer[]): Promise<ClerkAnswer> }",
+        "apps/registry/src/filing: interface FolderIds { couples: string; lobby: string; morning: string; visitors: string }",
+        "apps/registry/src/filing: interface FilingOptions { box: FileCabinet; records: Records; rootId: string; fileLink: string; folderLink: string; freshPerDay: number; now?: () => Date; announce?: (wedding: FinishedWedding) => Promise<string | null> }",
+        "apps/registry/src/filing: const FOLDERS: { readonly couples: \"Couples\"; readonly lobby: \"Lobby couples\"; readonly morning: \"Morning and owner weddings\"; readonly visitors: \"Visitor weddings\" }",
+        "apps/registry/src/clerk: const objectionsIn: (couple: CoupleRecord) => number",
+        "apps/registry/src/clerk: weddingList(filing: Filing): WeddingList",
+        "apps/registry/src/clerk: clerkApp(filing: Filing): Hono",
+        "apps/registry/src/seed: seed(box: FileCabinet, rootId: string): Promise<string[]>",
+        "apps/registry/test/cabinet: class FakeCabinet implements FileCabinet { readonly items: Stored[]; uploads: number; failOnUpload: number | null; down: boolean; list(folderId: string): Promise<BoxItem[]>; download(fileId: string): Promise<Uint8Array>; ensureFolder(parentId: string, name: string): Promise<string>; upload(parentId: string, name: string, bytes: Uint8Array, modifiedAt?: string): Promise<Uploaded>; names(...path: string[]): string[] }"
+      ],
+      "requires": [
+        "@jm/content/couples: const BOOKINGS: readonly BookingContent[]",
+        "@jm/content/couples: interface CoupleContent { id: string; title: string; olderName: string; newerName: string; olderModified: string; newerModified: string; olderText: string; newerText: string }",
+        "@jm/content/couples: const LOBBY: readonly CoupleContent[]",
+        "@jm/content/couples: const bookingFolder: (booking: BookingContent) => string",
+        "@jm/content/couples: const linesOf: (couple: CoupleContent) => CoupleLines",
+        "@jm/merge/docx-read: readDocx(bytes: Uint8Array): DocxResult",
+        "@jm/merge/plan: planMerge(older: readonly DocLine[], newer: readonly DocLine[]): MergePlan",
+        "@jm/merge/types: type Choices = Record<number, Choice>",
+        "@jm/merge/types: interface DocLine { kind: LineKind; level: number; text: string }",
+        "@jm/merge/types: interface FileNames { older: string; newer: string }",
+        "@jm/merge/wedding: interface Pair { title: string; names: FileNames; older: DocLine[]; newer: DocLine[] }",
+        "@jm/merge/wedding: const certificateDocx: (certificate: Certificate, stamp?: Stamp | null) => Uint8Array",
+        "@jm/merge/wedding: marry(pair: Pair, choices: Choices): Wedding",
+        "@jm/merge/wedding: const mergedDocx: (merged: readonly DocLine[]) => Uint8Array",
+        "@jm/shared/answers: choicesFor(objections: readonly Objection[], answers: readonly Answer[]): Choices | null",
+        "@jm/shared/answers: const hashesOf: (merged: readonly DocLine[], certificate: Certificate) => Hashes",
+        "@jm/shared/answers: readAnswers(value: unknown): Answer[] | null",
+        "@jm/shared/answers: readBody<K extends string>(value: unknown, keys: readonly K[]): Record<K, unknown> | null",
+        "@jm/shared/api: interface Answer { objection: number; choice: Choice }",
+        "@jm/shared/api: type ClerkAnswer = Filed | { status: \"refused\"; reason: RefusedReason }",
+        "@jm/shared/api: interface Filed { status: \"filed\" | \"already_on_file\"; number: string; filedAt: string; links: Links; hashes: Hashes }",
+        "@jm/shared/api: interface FinishedWedding { id: string; title: string; names: FileNames; date: string; settledBy: \"agent\" | \"owner\"; number: string; filedAt: string; certificate: Certificate; links: Links; announcement: string | null }",
+        "@jm/shared/api: interface Hashes { merged: string; certificate: string }",
+        "@jm/shared/api: interface Links { merged: string; certificate: string }",
+        "@jm/shared/api: interface WaitingCouple { id: string; title: string; names: FileNames; since: string; objections: number }",
+        "@jm/shared/api: interface WeddingList { finished: FinishedWedding[]; waiting: WaitingCouple[]; turnedAway: TurnedAway[]; visitorsToday: number; folderLink: string; asOf: string }",
+        "@jm/shared/box: interface BoxItem { id: string; type: \"file\" | \"folder\" | \"web_link\"; name: string; modifiedAt: string | null }",
+        "@jm/shared/box: interface FileCabinet { list(folderId: string): Promise<BoxItem[]>; download(fileId: string): Promise<Uint8Array>; ensureFolder(parentId: string, name: string): Promise<string>; upload(parentId: string, name: string, bytes: Uint8Array, modifiedAt?: string): Promise<Uploaded> }",
+        "@jm/shared/box: interface Uploaded { id: string; existed: boolean }",
+        "@jm/shared/disk: class DiskStore<T> { constructor(path: string, empty: () => T); read(): T; write(value: T): void; update<R>(change: (value: T) => R): R }",
+        "@jm/shared/pacific: const pacificDay: (at: Date) => string",
+        "@jm/shared/pacific: const pacificMoment: (at: Date) => string"
+      ],
+      "gate": {
+        "run": "npm run gate -- apps/registry/test/clerk.test.ts",
+        "expect": "PASS"
+      },
+      "commit": "feat(registry): file visitors' weddings from the originals",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "registry:2",
+      "subsystem": "registry",
+      "title": "The daily run and the owner's API",
+      "plan": "docs/superpowers/plans/2026-12-30-registry.md",
+      "depends_on": [
+        "scaffold-proof:2",
+        "merge:1",
+        "merge:2",
+        "merge:3",
+        "shared:1",
+        "shared:3",
+        "shared:4",
+        "registry:1"
+      ],
+      "effort": "high",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "apps/registry/src/daily.ts",
+          "apps/registry/src/owner.ts"
+        ],
+        "modify": [],
+        "test": [
+          "apps/registry/test/daily.test.ts"
+        ]
+      },
+      "provides": [
+        "apps/registry/src/daily: runDaily(filing: Filing, prepare: (couple: CoupleRecord) => Promise<void>): Promise<DailyReport>",
+        "apps/registry/src/daily: byAge(files: readonly BoxItem[]): BoxItem[]",
+        "apps/registry/src/daily: interface DailyReport { day: string; married: string[]; waiting: string[]; turnedAway: string[]; skipped: string[]; failed: string[] }",
+        "apps/registry/src/owner: ownerApp(filing: Filing, ears: Ears, shelf: ScriptShelf): Hono",
+        "apps/registry/src/owner: interface OwnerView { waiting: WaitingCouple[]; settled: FinishedWedding[] }",
+        "apps/registry/src/owner: prepareScript(couple: CoupleRecord, tools: { writer: Writer; voice: Voice; shelf: ScriptShelf; now: () => Date }): Promise<void>",
+        "apps/registry/src/owner: type SettleAnswer = { status: \"filed\"; wedding: FinishedWedding } | { status: \"refused\"; reason: \"not_waiting\" | \"bad_choices\" | \"called_off\" } | { status: \"unavailable\" }"
+      ],
+      "requires": [
+        "apps/registry/src/clerk: clerkApp(filing: Filing): Hono",
+        "apps/registry/src/clerk: const objectionsIn: (couple: CoupleRecord) => number",
+        "apps/registry/src/clerk: weddingList(filing: Filing): WeddingList",
+        "apps/registry/src/filing: class Filing { readonly options: FilingOptions; constructor(options: FilingOptions); now(): Date; folders(): Promise<FolderIds>; fileCouple(id: string, choices: Choices, settledBy: \"agent\" | \"owner\"): Promise<FinishedWedding | null>; fileVisitor(coupleId: string, answers: readonly Answer[]): Promise<ClerkAnswer> }",
+        "apps/registry/src/records: interface CoupleRecord { id: string; title: string; date: string; names: FileNames | null; status: \"filing\" | \"filed\" | \"waiting\" | \"turned-away\" | \"skipped\"; reason: string | null; pair: StoredPair | null; choices: Choices | null; settledBy: \"agent\" | \"owner\"; ticket: Ticket | null; wedding: FinishedWedding | null }",
+        "apps/registry/src/records: class Records { constructor(path: string); read(): State; update<R>(change: (state: State) => R): R; saveCouple(couple: CoupleRecord): void; couple(id: string): CoupleRecord | null; takeTicket(filedAt: string): Ticket; waiting(): CoupleRecord[] }",
+        "apps/registry/src/records: interface StoredPair { title: string; names: FileNames; older: DocLine[]; newer: DocLine[]; olderModified: string; newerModified: string }",
+        "apps/registry/src/records: const isOpen: (couple: CoupleRecord) => boolean",
+        "apps/registry/src/records: const waitingView: (couple: CoupleRecord, objections: number) => WaitingCouple",
+        "apps/registry/src/seed: seed(box: FileCabinet, rootId: string): Promise<string[]>",
+        "apps/registry/test/cabinet: class FakeCabinet implements FileCabinet { readonly items: Stored[]; uploads: number; failOnUpload: number | null; down: boolean; list(folderId: string): Promise<BoxItem[]>; download(fileId: string): Promise<Uint8Array>; ensureFolder(parentId: string, name: string): Promise<string>; upload(parentId: string, name: string, bytes: Uint8Array, modifiedAt?: string): Promise<Uploaded>; names(...path: string[]): string[] }",
+        "@jm/merge/docx-read: readDocx(bytes: Uint8Array): DocxResult",
+        "@jm/merge/plan: planMerge(older: readonly DocLine[], newer: readonly DocLine[]): MergePlan",
+        "@jm/merge/types: interface DocLine { kind: LineKind; level: number; text: string }",
+        "@jm/shared/answers: const MAX_CLIP = 160000",
+        "@jm/shared/answers: choicesFor(objections: readonly Objection[], answers: readonly Answer[]): Choices | null",
+        "@jm/shared/answers: clipType(header: string | undefined): string | null",
+        "@jm/shared/answers: hearAnswer(ears: Ears, clip: Uint8Array, type: string, objection: Objection): Promise<Heard>",
+        "@jm/shared/answers: readAnswers(value: unknown): Answer[] | null",
+        "@jm/shared/answers: readBody<K extends string>(value: unknown, keys: readonly K[]): Record<K, unknown> | null",
+        "@jm/shared/api: interface FinishedWedding { id: string; title: string; names: FileNames; date: string; settledBy: \"agent\" | \"owner\"; number: string; filedAt: string; certificate: Certificate; links: Links; announcement: string | null }",
+        "@jm/shared/api: interface Heard { heard: string | null; choice: Choice | null }",
+        "@jm/shared/api: interface WaitingCouple { id: string; title: string; names: FileNames; since: string; objections: number }",
+        "@jm/shared/api: interface WeddingList { finished: FinishedWedding[]; waiting: WaitingCouple[]; turnedAway: TurnedAway[]; visitorsToday: number; folderLink: string; asOf: string }",
+        "@jm/shared/box: interface BoxItem { id: string; type: \"file\" | \"folder\" | \"web_link\"; name: string; modifiedAt: string | null }",
+        "@jm/shared/ceremony: interface CeremonyView extends Ceremony { script: DotScript }",
+        "@jm/shared/ceremony: ceremonyFor(id: string, pair: Pair): Ceremony",
+        "@jm/shared/deepgram: interface Ears { listen(audio: Uint8Array, contentType: string, hints: readonly string[]): Promise<string> }",
+        "@jm/shared/deepgram: const VOICE_MODEL = \"aura-2-janus-en\"",
+        "@jm/shared/deepgram: interface Voice { speak(text: string): Promise<Uint8Array> }",
+        "@jm/shared/dot: interface DotContext { ceremony: Ceremony; olderLines: readonly string[]; newerLines: readonly string[]; facts: readonly string[] }",
+        "@jm/shared/dot: recordLines(lines: Record<string, string>, voice: Voice): Promise<Record<string, Uint8Array | null>>",
+        "@jm/shared/dot: const stockScript: (ceremony: Ceremony) => DotScript",
+        "@jm/shared/dot: writeLines(context: DotContext, writer: Writer, options: { takes: number; timeoutMs: number }): Promise<Written>",
+        "@jm/shared/facts: changeFacts(names: FileNames, olderModified: string, newerModified: string): string[]",
+        "@jm/shared/gemini: interface Writer { readonly model: string; writeJson(prompt: string, schema: JsonSchema, timeoutMs: number): Promise<unknown> }",
+        "@jm/shared/pacific: const pacificDay: (at: Date) => string",
+        "@jm/shared/scripts: class ScriptShelf { constructor(dir: string); save(id: string, written: { lines: Record<string, string>; stock: readonly string[]; model: string }, audio: Record<string, Uint8Array | null>, voice: string, now: Date): void; load(id: string, source: DotScript[\"source\"], audioUrl: (slot: string) => string): DotScript | null; audio(id: string, slot: string): Uint8Array<ArrayBuffer> | null }"
+      ],
+      "gate": {
+        "run": "npm run gate -- apps/registry/test/daily.test.ts",
+        "expect": "PASS"
+      },
+      "commit": "feat(registry): marry booked couples and let the owner settle the rest",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "chapel:1",
+      "subsystem": "chapel",
+      "title": "The lobby API",
+      "plan": "docs/superpowers/plans/2026-12-30-chapel.md",
+      "depends_on": [
+        "scaffold-proof:2",
+        "merge:1",
+        "merge:3",
+        "merge:4",
+        "merge:5",
+        "shared:1",
+        "shared:3",
+        "shared:4"
+      ],
+      "effort": "high",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "apps/chapel/src/registry.ts",
+          "apps/chapel/src/lobby.ts",
+          "apps/chapel/src/app.ts"
+        ],
+        "modify": [],
+        "test": [
+          "apps/chapel/test/app.test.ts"
+        ]
+      },
+      "provides": [
+        "apps/chapel/src/registry: class Registry { constructor(clerk: Gateway, limits: DailyLimits, allowed: RegistryLimits, copyPath: string, now: () => Date); list(): Promise<PublicList>; wake(): void; file(request: FileRequest, seen: Hashes, visitor: string | null): Promise<FileAnswer> }",
+        "apps/chapel/src/registry: interface RegistryLimits { wakes: number; filingsPerVisitor: number; filings: number }",
+        "apps/chapel/src/lobby: interface LobbyCouple { content: CoupleContent; pair: Pair; ceremony: Ceremony }",
+        "apps/chapel/src/lobby: const lobby: ReadonlyMap<string, LobbyCouple>",
+        "apps/chapel/src/lobby: const dotContext: ({ content, pair, ceremony }: LobbyCouple) => DotContext",
+        "apps/chapel/src/lobby: const cards: () => CoupleCard[]",
+        "apps/chapel/src/app: chapelApp(tools: ChapelTools): Hono",
+        "apps/chapel/src/app: const packAnswers: (answers: readonly Answer[]) => string",
+        "apps/chapel/src/app: answerAloud(c: Context, tools: ChapelTools, objection: Objection, clip: Uint8Array, type: string): Promise<Heard>",
+        "apps/chapel/src/app: interface ChapelTools { registry: Registry; ears: Ears; shelf: ScriptShelf; limits: DailyLimits; answersPerVisitor: number; answers: number; visitorHeader: string | null }",
+        "apps/chapel/src/app: const unpackAnswers: (packed: string) => Answer[] | null",
+        "apps/chapel/src/app: visitorOf(c: Context, tools: Pick<ChapelTools, \"limits\" | \"visitorHeader\">): string | null"
+      ],
+      "requires": [
+        "@jm/content/couples: interface CoupleContent { id: string; title: string; olderName: string; newerName: string; olderModified: string; newerModified: string; olderText: string; newerText: string }",
+        "@jm/content/couples: const LOBBY: readonly CoupleContent[]",
+        "@jm/content/couples: const linesOf: (couple: CoupleContent) => CoupleLines",
+        "@jm/merge/docx-read: readDocx(bytes: Uint8Array): DocxResult",
+        "@jm/merge/types: type Choices = Record<number, Choice>",
+        "@jm/merge/types: interface Objection { id: number; olderText: string; newerText: string; reason: \"similar\" | \"same-spot\"; numbersDiffer: boolean; staged: boolean }",
+        "@jm/merge/wedding: interface Pair { title: string; names: FileNames; older: DocLine[]; newer: DocLine[] }",
+        "@jm/merge/wedding: const certificateDocx: (certificate: Certificate, stamp?: Stamp | null) => Uint8Array",
+        "@jm/merge/wedding: marry(pair: Pair, choices: Choices): Wedding",
+        "@jm/merge/wedding: const mergedDocx: (merged: readonly DocLine[]) => Uint8Array",
+        "@jm/shared/answers: const MAX_CLIP = 160000",
+        "@jm/shared/answers: choicesFor(objections: readonly Objection[], answers: readonly Answer[]): Choices | null",
+        "@jm/shared/answers: clipType(header: string | undefined): string | null",
+        "@jm/shared/answers: const hashesOf: (merged: readonly DocLine[], certificate: Certificate) => Hashes",
+        "@jm/shared/answers: hearAnswer(ears: Ears, clip: Uint8Array, type: string, objection: Objection): Promise<Heard>",
+        "@jm/shared/answers: readAnswers(value: unknown): Answer[] | null",
+        "@jm/shared/answers: readBody<K extends string>(value: unknown, keys: readonly K[]): Record<K, unknown> | null",
+        "@jm/shared/api: interface Answer { objection: number; choice: Choice }",
+        "@jm/shared/api: type ClerkAnswer = Filed | { status: \"refused\"; reason: RefusedReason }",
+        "@jm/shared/api: interface CoupleCard { id: string; title: string; names: FileNames }",
+        "@jm/shared/api: type FileAnswer = ClerkAnswer | { status: \"unavailable\" } | { status: \"limit\" } | { status: \"mismatch\" }",
+        "@jm/shared/api: interface FileRequest { coupleId: string; choices: Answer[] }",
+        "@jm/shared/api: interface FinishView { certificate: Certificate; downloads: Links }",
+        "@jm/shared/api: interface Hashes { merged: string; certificate: string }",
+        "@jm/shared/api: interface Heard { heard: string | null; choice: Choice | null }",
+        "@jm/shared/api: interface PublicList { list: WeddingList | null; stale: boolean }",
+        "@jm/shared/api: interface WeddingList { finished: FinishedWedding[]; waiting: WaitingCouple[]; turnedAway: TurnedAway[]; visitorsToday: number; folderLink: string; asOf: string }",
+        "@jm/shared/ceremony: interface Ceremony { id: string; title: string; names: FileNames; bloodTest: BloodTest; vows: { older: string[]; newer: string[] }; objections: Objection[] }",
+        "@jm/shared/ceremony: interface CeremonyView extends Ceremony { script: DotScript }",
+        "@jm/shared/ceremony: ceremonyFor(id: string, pair: Pair): Ceremony",
+        "@jm/shared/deepgram: interface Ears { listen(audio: Uint8Array, contentType: string, hints: readonly string[]): Promise<string> }",
+        "@jm/shared/disk: class DiskStore<T> { constructor(path: string, empty: () => T); read(): T; write(value: T): void; update<R>(change: (value: T) => R): R }",
+        "@jm/shared/dot: interface DotContext { ceremony: Ceremony; olderLines: readonly string[]; newerLines: readonly string[]; facts: readonly string[] }",
+        "@jm/shared/dot: const stockScript: (ceremony: Ceremony) => DotScript",
+        "@jm/shared/facts: changeFacts(names: FileNames, olderModified: string, newerModified: string): string[]",
+        "@jm/shared/gateway: class Gateway { readonly service: string; constructor(service: string, base: string, fetchLike?: FetchLike); send(path: string, init: RequestInit, timeoutMs: number): Promise<Response>; ok(path: string, init: RequestInit, timeoutMs: number): Promise<Response> }",
+        "@jm/shared/gateway: class ServiceError extends Error { readonly service: string; readonly status: number | null; constructor(service: string, status: number | null) }",
+        "@jm/shared/limits: class DailyLimits { constructor(path: string, now?: () => Date); take(charges: readonly Charge[]): boolean; used(name: string): number; visitor(address: string): string }",
+        "@jm/shared/scripts: class ScriptShelf { constructor(dir: string); save(id: string, written: { lines: Record<string, string>; stock: readonly string[]; model: string }, audio: Record<string, Uint8Array | null>, voice: string, now: Date): void; load(id: string, source: DotScript[\"source\"], audioUrl: (slot: string) => string): DotScript | null; audio(id: string, slot: string): Uint8Array<ArrayBuffer> | null }"
+      ],
+      "gate": {
+        "run": "npm run gate -- apps/chapel/test/app.test.ts",
+        "expect": "PASS"
+      },
+      "commit": "feat(chapel): run lobby weddings and ask for them to be filed",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "chapel:2",
+      "subsystem": "chapel",
+      "title": "Both Sprites build the same files",
+      "plan": "docs/superpowers/plans/2026-12-30-chapel.md",
+      "depends_on": [
+        "scaffold-proof:2",
+        "merge:1",
+        "merge:2",
+        "merge:5",
+        "shared:1",
+        "shared:4",
+        "registry:1",
+        "chapel:1"
+      ],
+      "effort": "low",
+      "files": {
+        "create": [],
+        "modify": [],
+        "test": [
+          "apps/registry/test/twins.test.ts"
+        ]
+      },
+      "provides": [],
+      "requires": [
+        "apps/chapel/src/app: chapelApp(tools: ChapelTools): Hono",
+        "apps/chapel/src/registry: class Registry { constructor(clerk: Gateway, limits: DailyLimits, allowed: RegistryLimits, copyPath: string, now: () => Date); list(): Promise<PublicList>; wake(): void; file(request: FileRequest, seen: Hashes, visitor: string | null): Promise<FileAnswer> }",
+        "apps/registry/src/clerk: clerkApp(filing: Filing): Hono",
+        "apps/registry/src/filing: class Filing { readonly options: FilingOptions; constructor(options: FilingOptions); now(): Date; folders(): Promise<FolderIds>; fileCouple(id: string, choices: Choices, settledBy: \"agent\" | \"owner\"): Promise<FinishedWedding | null>; fileVisitor(coupleId: string, answers: readonly Answer[]): Promise<ClerkAnswer> }",
+        "apps/registry/src/records: class Records { constructor(path: string); read(): State; update<R>(change: (state: State) => R): R; saveCouple(couple: CoupleRecord): void; couple(id: string): CoupleRecord | null; takeTicket(filedAt: string): Ticket; waiting(): CoupleRecord[] }",
+        "apps/registry/src/seed: seed(box: FileCabinet, rootId: string): Promise<string[]>",
+        "apps/registry/test/cabinet: class FakeCabinet implements FileCabinet { readonly items: Stored[]; uploads: number; failOnUpload: number | null; down: boolean; list(folderId: string): Promise<BoxItem[]>; download(fileId: string): Promise<Uint8Array>; ensureFolder(parentId: string, name: string): Promise<string>; upload(parentId: string, name: string, bytes: Uint8Array, modifiedAt?: string): Promise<Uploaded>; names(...path: string[]): string[] }",
+        "@jm/content/couples: const LOBBY: readonly CoupleContent[]",
+        "@jm/content/couples: const linesOf: (couple: CoupleContent) => CoupleLines",
+        "@jm/merge/plan: planMerge(older: readonly DocLine[], newer: readonly DocLine[]): MergePlan",
+        "@jm/merge/types: type Choice = Side | \"both\"",
+        "@jm/shared/api: type FileAnswer = ClerkAnswer | { status: \"unavailable\" } | { status: \"limit\" } | { status: \"mismatch\" }",
+        "@jm/shared/gateway: class Gateway { readonly service: string; constructor(service: string, base: string, fetchLike?: FetchLike); send(path: string, init: RequestInit, timeoutMs: number): Promise<Response>; ok(path: string, init: RequestInit, timeoutMs: number): Promise<Response> }",
+        "@jm/shared/limits: class DailyLimits { constructor(path: string, now?: () => Date); take(charges: readonly Charge[]): boolean; used(name: string): number; visitor(address: string): string }",
+        "@jm/shared/scripts: class ScriptShelf { constructor(dir: string); save(id: string, written: { lines: Record<string, string>; stock: readonly string[]; model: string }, audio: Record<string, Uint8Array | null>, voice: string, now: Date): void; load(id: string, source: DotScript[\"source\"], audioUrl: (slot: string) => string): DotScript | null; audio(id: string, slot: string): Uint8Array<ArrayBuffer> | null }"
+      ],
+      "gate": {
+        "run": "npm run gate -- apps/registry/test/twins.test.ts",
+        "expect": "PASS"
+      },
+      "commit": "test: prove both Sprites build identical files",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "frontend-data:1",
+      "subsystem": "frontend-data",
+      "title": "API clients and ceremony state",
+      "plan": "docs/superpowers/plans/2026-12-30-frontend-data.md",
+      "depends_on": [
+        "merge:1",
+        "merge:4",
+        "merge:5",
+        "shared:3",
+        "shared:4"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [
+          "apps/web/src/data/notices.ts",
+          "apps/web/src/data/api.ts",
+          "apps/web/src/data/ceremony.ts"
+        ],
+        "modify": [],
+        "test": [
+          "apps/web/test/ceremony.test.ts"
+        ]
+      },
+      "provides": [
+        "apps/web/src/data/notices: const RECORDING_NOTICE = \"Your recording goes to Deepgram to be turned into text. We don't keep it. You can tap instead.\"",
+        "apps/web/src/data/notices: const DRIVE_THRU_NOTICE: string",
+        "apps/web/src/data/notices: const RECORDED_LABEL = \"Recorded earlier\"",
+        "apps/web/src/data/notices: const FICTION_NOTICE = \"These files and people are made up.\"",
+        "apps/web/src/data/api: const sendJson: (body: unknown) => RequestInit",
+        "apps/web/src/data/api: const getCeremony: (id: string) => Promise<CeremonyView>",
+        "apps/web/src/data/api: const getRegistry: () => Promise<PublicList>",
+        "apps/web/src/data/api: const lobbyHost: (id: string) => CeremonyHost",
+        "apps/web/src/data/api: call<T>(path: string, init?: RequestInit, accept?: readonly number[]): Promise<T>",
+        "apps/web/src/data/api: class ApiError extends Error { readonly status: number; constructor(status: number) }",
+        "apps/web/src/data/api: const getWaiting: () => Promise<OwnerList>",
+        "apps/web/src/data/api: const getWaitingCeremony: (id: string) => Promise<CeremonyView>",
+        "apps/web/src/data/api: ownerHost(id: string): CeremonyHost",
+        "apps/web/src/data/api: const getCouples: () => Promise<CoupleCard[]>",
+        "apps/web/src/data/api: interface CeremonyHost { listen(objection: number, clip: Blob): Promise<Heard>; finish(answers: Answer[]): Promise<FinishView | null>; file: ((answers: Answer[]) => Promise<FileAnswer>) | null }",
+        "apps/web/src/data/api: interface OwnerList { waiting: WaitingCouple[]; settled: FinishedWedding[] }",
+        "apps/web/src/data/api: const listenAsOwner: (id: string, objection: number, clip: Blob) => Promise<Heard>",
+        "apps/web/src/data/api: const settle: (id: string, choices: Answer[]) => Promise<Settled>",
+        "apps/web/src/data/ceremony: interface CeremonyState { view: CeremonyView; step: Step; current: number; answers: Record<number, Choice>; hearing: \"idle\" | \"working\" | Heard; finish: \"idle\" | \"working\" | \"called-off\" | \"failed\" | FinishView; filing: \"idle\" | \"working\" | FileAnswer }",
+        "apps/web/src/data/ceremony: type Step = \"blood-test\" | \"vows\" | \"objections\" | \"tap-list\" | \"pronounced\" | \"refused\"",
+        "apps/web/src/data/ceremony: const staged: (state: CeremonyState) => Objection[]",
+        "apps/web/src/data/ceremony: const answersOf: (state: CeremonyState) => Answer[]",
+        "apps/web/src/data/ceremony: lineFor(state: CeremonyState): (DotLine & { slot: string }) | null",
+        "apps/web/src/data/ceremony: type CeremonyAction = { type: \"next\" } | { type: \"answer\"; objection: number; choice: Choice } | { type: \"revisit\"; objection: number } | { type: \"listening\" } | { type: \"heard\"; objection: number; heard: Heard } | { type: \"script\"; script: DotScript } | { type: \"finishing\" } | { type: \"finished\"; finish: FinishView | \"called-off\" | \"failed\" } | { type: \"filing\" } | { type: \"filed\"; filing: FileAnswer }",
+        "apps/web/src/data/ceremony: reduce(state: CeremonyState, action: CeremonyAction): CeremonyState",
+        "apps/web/src/data/ceremony: const unanswered: (state: CeremonyState) => Objection[]",
+        "apps/web/src/data/ceremony: const begin: (view: CeremonyView) => CeremonyState",
+        "apps/web/src/data/ceremony: const tapList: (state: CeremonyState) => Objection[]",
+        "apps/web/src/data/ceremony: const currentObjection: (state: CeremonyState) => Objection | null"
+      ],
+      "requires": [
+        "@jm/content/couples: const LOBBY: readonly CoupleContent[]",
+        "@jm/content/couples: const linesOf: (couple: CoupleContent) => CoupleLines",
+        "@jm/merge/text: parseText(input: string): DocLine[]",
+        "@jm/merge/types: type Choice = Side | \"both\"",
+        "@jm/merge/types: interface Objection { id: number; olderText: string; newerText: string; reason: \"similar\" | \"same-spot\"; numbersDiffer: boolean; staged: boolean }",
+        "@jm/merge/wedding: interface Pair { title: string; names: FileNames; older: DocLine[]; newer: DocLine[] }",
+        "@jm/shared/api: interface Answer { objection: number; choice: Choice }",
+        "@jm/shared/api: interface CoupleCard { id: string; title: string; names: FileNames }",
+        "@jm/shared/api: type FileAnswer = ClerkAnswer | { status: \"unavailable\" } | { status: \"limit\" } | { status: \"mismatch\" }",
+        "@jm/shared/api: interface FinishView { certificate: Certificate; downloads: Links }",
+        "@jm/shared/api: interface FinishedWedding { id: string; title: string; names: FileNames; date: string; settledBy: \"agent\" | \"owner\"; number: string; filedAt: string; certificate: Certificate; links: Links; announcement: string | null }",
+        "@jm/shared/api: interface Heard { heard: string | null; choice: Choice | null }",
+        "@jm/shared/api: interface PublicList { list: WeddingList | null; stale: boolean }",
+        "@jm/shared/api: interface WaitingCouple { id: string; title: string; names: FileNames; since: string; objections: number }",
+        "@jm/shared/ceremony: interface CeremonyView extends Ceremony { script: DotScript }",
+        "@jm/shared/ceremony: interface DotLine { text: string; audio: string | null }",
+        "@jm/shared/ceremony: interface DotScript { source: \"recorded\" | \"live\" | \"stock\"; lines: Record<string, DotLine> }",
+        "@jm/shared/ceremony: ceremonyFor(id: string, pair: Pair): Ceremony",
+        "@jm/shared/dot: const stockScript: (ceremony: Ceremony) => DotScript"
+      ],
+      "gate": {
+        "run": "npm run gate -- apps/web/test/ceremony.test.ts",
+        "expect": "PASS"
+      },
+      "commit": "feat(web): add API clients and the ceremony's state",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "frontend-data:2",
+      "subsystem": "frontend-data",
+      "title": "Hooks, recorder and sound",
+      "plan": "docs/superpowers/plans/2026-12-30-frontend-data.md",
+      "depends_on": [
+        "merge:1",
+        "merge:5",
+        "shared:3",
+        "shared:4",
+        "frontend-data:1"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [
+          "apps/web/src/data/use-ceremony.ts",
+          "apps/web/src/data/use-load.ts",
+          "apps/web/src/data/use-recorder.ts",
+          "apps/web/src/data/sound.ts"
+        ],
+        "modify": [],
+        "test": [
+          "apps/web/test/hooks.test.tsx"
+        ]
+      },
+      "provides": [
+        "apps/web/src/data/use-ceremony: useCeremony(view: CeremonyView, host: CeremonyHost): CeremonyControls",
+        "apps/web/src/data/use-ceremony: interface CeremonyControls { state: CeremonyState; next(): void; choose(objection: number, choice: Choice): void; revisit(objection: number): void; speak(clip: Blob): Promise<void>; pronounce(): Promise<void>; retryFiling(): Promise<void>; setScript(script: DotScript): void }",
+        "apps/web/src/data/use-load: type Load<T> = { status: \"loading\" } | { status: \"ready\"; data: T } | { status: \"failed\" }",
+        "apps/web/src/data/use-load: useLoad<T>(load: () => Promise<T>): Load<T> & { reload: () => void }",
+        "apps/web/src/data/use-recorder: interface Recorder { status: RecorderStatus; press(): void; release(): void }",
+        "apps/web/src/data/use-recorder: const MAX_RECORDING_MS = 6000",
+        "apps/web/src/data/use-recorder: type RecorderStatus = \"ready\" | \"recording\" | \"blocked\"",
+        "apps/web/src/data/use-recorder: useRecorder(onClip: (clip: Blob) => void): Recorder",
+        "apps/web/src/data/sound: interface ChapelSound { startOrgan(): void; stopOrgan(): void; ringBells(): void; say(url: string): Promise<void>; hush(): void; setMuted(muted: boolean): void }",
+        "apps/web/src/data/sound: createSound(context?: AudioContext): ChapelSound"
+      ],
+      "requires": [
+        "apps/web/src/data/api: interface CeremonyHost { listen(objection: number, clip: Blob): Promise<Heard>; finish(answers: Answer[]): Promise<FinishView | null>; file: ((answers: Answer[]) => Promise<FileAnswer>) | null }",
+        "apps/web/src/data/api: const lobbyHost: (id: string) => CeremonyHost",
+        "apps/web/src/data/api: ownerHost(id: string): CeremonyHost",
+        "apps/web/src/data/ceremony: interface CeremonyState { view: CeremonyView; step: Step; current: number; answers: Record<number, Choice>; hearing: \"idle\" | \"working\" | Heard; finish: \"idle\" | \"working\" | \"called-off\" | \"failed\" | FinishView; filing: \"idle\" | \"working\" | FileAnswer }",
+        "apps/web/src/data/ceremony: const answersOf: (state: CeremonyState) => Answer[]",
+        "apps/web/src/data/ceremony: const begin: (view: CeremonyView) => CeremonyState",
+        "apps/web/src/data/ceremony: const currentObjection: (state: CeremonyState) => Objection | null",
+        "apps/web/src/data/ceremony: reduce(state: CeremonyState, action: CeremonyAction): CeremonyState",
+        "apps/web/src/data/ceremony: const unanswered: (state: CeremonyState) => Objection[]",
+        "@jm/content/couples: const LOBBY: readonly CoupleContent[]",
+        "@jm/content/couples: const linesOf: (couple: CoupleContent) => CoupleLines",
+        "@jm/merge/types: type Choice = Side | \"both\"",
+        "@jm/shared/api: type FileAnswer = ClerkAnswer | { status: \"unavailable\" } | { status: \"limit\" } | { status: \"mismatch\" }",
+        "@jm/shared/api: interface FinishView { certificate: Certificate; downloads: Links }",
+        "@jm/shared/ceremony: interface CeremonyView extends Ceremony { script: DotScript }",
+        "@jm/shared/ceremony: interface DotScript { source: \"recorded\" | \"live\" | \"stock\"; lines: Record<string, DotLine> }",
+        "@jm/shared/ceremony: ceremonyFor(id: string, pair: Pair): Ceremony",
+        "@jm/shared/dot: const stockScript: (ceremony: Ceremony) => DotScript"
+      ],
+      "gate": {
+        "run": "npm run gate -- apps/web/test/hooks.test.tsx",
+        "expect": "PASS"
+      },
+      "commit": "feat(web): add hooks for the ceremony, recording and sound",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "frontend-data:3",
+      "subsystem": "frontend-data",
+      "title": "Two bare entries and their build",
+      "plan": "docs/superpowers/plans/2026-12-30-frontend-data.md",
+      "depends_on": [
+        "frontend-data:1"
+      ],
+      "effort": "low",
+      "model_tier": "fast",
+      "files": {
+        "create": [
+          "scripts/sites.ts",
+          "apps/web/src/public/index.html",
+          "apps/web/src/public/main.tsx",
+          "apps/web/src/owner/index.html",
+          "apps/web/src/owner/main.tsx"
+        ],
+        "modify": [],
+        "test": [
+          "scripts/test/sites.test.ts"
+        ]
+      },
+      "provides": [
+        "scripts/sites: buildSite(sprite: keyof typeof SITES, into?: string): Promise<void>",
+        "scripts/sites: const SITES: { readonly chapel: \"public\"; readonly registry: \"owner\" }"
+      ],
+      "requires": [
+        "apps/web/src/data/api: const getCouples: () => Promise<CoupleCard[]>",
+        "apps/web/src/data/api: const getWaiting: () => Promise<OwnerList>"
+      ],
+      "gate": {
+        "run": "npm run gate -- scripts/test/sites.test.ts",
+        "expect": "PASS"
+      },
+      "commit": "feat(web): build the public and owner pages separately",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "release:1",
+      "subsystem": "release",
+      "title": "Assemble and build the two servers",
+      "plan": "docs/superpowers/plans/2026-12-30-release.md",
+      "depends_on": [
+        "scaffold-proof:1",
+        "scaffold-proof:2",
+        "scaffold-proof:3",
+        "scaffold-proof:4",
+        "shared:1",
+        "shared:3",
+        "shared:4",
+        "registry:1",
+        "registry:2",
+        "chapel:1",
+        "frontend-data:3"
+      ],
+      "effort": "medium",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "apps/chapel/src/main.ts",
+          "apps/chapel/src/rehearse.ts",
+          "apps/registry/src/main.ts",
+          "scripts/build.ts"
+        ],
+        "modify": [],
+        "test": [
+          "scripts/test/build.test.ts"
+        ]
+      },
+      "provides": [
+        "scripts/build: build(): Promise<void>"
+      ],
+      "requires": [
+        "apps/chapel/src/app: interface ChapelTools { registry: Registry; ears: Ears; shelf: ScriptShelf; limits: DailyLimits; answersPerVisitor: number; answers: number; visitorHeader: string | null }",
+        "apps/chapel/src/app: chapelApp(tools: ChapelTools): Hono",
+        "apps/chapel/src/lobby: const dotContext: ({ content, pair, ceremony }: LobbyCouple) => DotContext",
+        "apps/chapel/src/lobby: const lobby: ReadonlyMap<string, LobbyCouple>",
+        "apps/chapel/src/registry: class Registry { constructor(clerk: Gateway, limits: DailyLimits, allowed: RegistryLimits, copyPath: string, now: () => Date); list(): Promise<PublicList>; wake(): void; file(request: FileRequest, seen: Hashes, visitor: string | null): Promise<FileAnswer> }",
+        "apps/registry/src/clerk: clerkApp(filing: Filing): Hono",
+        "apps/registry/src/daily: runDaily(filing: Filing, prepare: (couple: CoupleRecord) => Promise<void>): Promise<DailyReport>",
+        "apps/registry/src/filing: class Filing { readonly options: FilingOptions; constructor(options: FilingOptions); now(): Date; folders(): Promise<FolderIds>; fileCouple(id: string, choices: Choices, settledBy: \"agent\" | \"owner\"): Promise<FinishedWedding | null>; fileVisitor(coupleId: string, answers: readonly Answer[]): Promise<ClerkAnswer> }",
+        "apps/registry/src/owner: ownerApp(filing: Filing, ears: Ears, shelf: ScriptShelf): Hono",
+        "apps/registry/src/owner: prepareScript(couple: CoupleRecord, tools: { writer: Writer; voice: Voice; shelf: ScriptShelf; now: () => Date }): Promise<void>",
+        "apps/registry/src/records: class Records { constructor(path: string); read(): State; update<R>(change: (state: State) => R): R; saveCouple(couple: CoupleRecord): void; couple(id: string): CoupleRecord | null; takeTicket(filedAt: string): Ticket; waiting(): CoupleRecord[] }",
+        "apps/registry/src/seed: seed(box: FileCabinet, rootId: string): Promise<string[]>",
+        "@jm/shared/box: class Box implements FileCabinet { constructor(gateway: Gateway); list(folderId: string): Promise<BoxItem[]>; download(fileId: string): Promise<Uint8Array>; ensureFolder(parentId: string, name: string): Promise<string>; upload(parentId: string, name: string, bytes: Uint8Array, modifiedAt?: string): Promise<Uploaded> }",
+        "@jm/shared/deepgram: class Deepgram implements Voice, Ears { constructor(gateway: Gateway); speak(text: string): Promise<Uint8Array>; listen(audio: Uint8Array, contentType: string, hints: readonly string[]): Promise<string> }",
+        "@jm/shared/deepgram: const VOICE_MODEL = \"aura-2-janus-en\"",
+        "@jm/shared/dot: recordLines(lines: Record<string, string>, voice: Voice): Promise<Record<string, Uint8Array | null>>",
+        "@jm/shared/dot: writeLines(context: DotContext, writer: Writer, options: { takes: number; timeoutMs: number }): Promise<Written>",
+        "@jm/shared/env: const maybe: (name: string) => string | null",
+        "@jm/shared/env: need(name: string): string",
+        "@jm/shared/gateway: class Gateway { readonly service: string; constructor(service: string, base: string, fetchLike?: FetchLike); send(path: string, init: RequestInit, timeoutMs: number): Promise<Response>; ok(path: string, init: RequestInit, timeoutMs: number): Promise<Response> }",
+        "@jm/shared/gemini: class Gemini implements Writer { readonly model: string; constructor(gateway: Gateway, model: string, api: GeminiApi); writeJson(prompt: string, schema: JsonSchema, timeoutMs: number): Promise<unknown> }",
+        "@jm/shared/gemini: type GeminiApi = \"generateContent\" | \"interactions\"",
+        "@jm/shared/gemini: paced(writer: Writer, gapMs?: number): Writer",
+        "@jm/shared/limits: class DailyLimits { constructor(path: string, now?: () => Date); take(charges: readonly Charge[]): boolean; used(name: string): number; visitor(address: string): string }",
+        "@jm/shared/scripts: class ScriptShelf { constructor(dir: string); save(id: string, written: { lines: Record<string, string>; stock: readonly string[]; model: string }, audio: Record<string, Uint8Array | null>, voice: string, now: Date): void; load(id: string, source: DotScript[\"source\"], audioUrl: (slot: string) => string): DotScript | null; audio(id: string, slot: string): Uint8Array<ArrayBuffer> | null }",
+        "scripts/bundle: const bundle: (entryPoints: Record<string, string>, outdir: string) => Promise<import(\"esbuild\").BuildResult<{ entryPoints: Record<string, string>; outdir: string; bundle: true; platform: \"node\"; target: string; format: \"esm\"; outExtension: { \".js\": string }; logLevel: \"warning\" }>>",
+        "scripts/fly: const isMain: (url: string) => boolean",
+        "scripts/sites: buildSite(sprite: keyof typeof SITES, into?: string): Promise<void>"
+      ],
+      "gate": {
+        "run": "npm run gate -- scripts/test/build.test.ts",
+        "expect": "PASS"
+      },
+      "commit": "feat: assemble and build both servers",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "release:2",
+      "subsystem": "release",
+      "title": "The whole thing on this computer",
+      "plan": "docs/superpowers/plans/2026-12-30-release.md",
+      "depends_on": [
+        "scaffold-proof:2",
+        "scaffold-proof:3",
+        "shared:1",
+        "shared:4",
+        "registry:1",
+        "registry:2",
+        "chapel:1",
+        "frontend-data:3"
+      ],
+      "effort": "low",
+      "files": {
+        "create": [
+          "scripts/local.ts"
+        ],
+        "modify": [],
+        "test": [
+          "scripts/test/local.test.ts"
+        ]
+      },
+      "provides": [
+        "scripts/local: interface Local { chapel: Hono; owner: Hono }",
+        "scripts/local: pretend(): Promise<Local>"
+      ],
+      "requires": [
+        "apps/chapel/src/app: chapelApp(tools: ChapelTools): Hono",
+        "apps/chapel/src/registry: class Registry { constructor(clerk: Gateway, limits: DailyLimits, allowed: RegistryLimits, copyPath: string, now: () => Date); list(): Promise<PublicList>; wake(): void; file(request: FileRequest, seen: Hashes, visitor: string | null): Promise<FileAnswer> }",
+        "apps/registry/src/clerk: clerkApp(filing: Filing): Hono",
+        "apps/registry/src/daily: runDaily(filing: Filing, prepare: (couple: CoupleRecord) => Promise<void>): Promise<DailyReport>",
+        "apps/registry/src/filing: class Filing { readonly options: FilingOptions; constructor(options: FilingOptions); now(): Date; folders(): Promise<FolderIds>; fileCouple(id: string, choices: Choices, settledBy: \"agent\" | \"owner\"): Promise<FinishedWedding | null>; fileVisitor(coupleId: string, answers: readonly Answer[]): Promise<ClerkAnswer> }",
+        "apps/registry/src/owner: interface OwnerView { waiting: WaitingCouple[]; settled: FinishedWedding[] }",
+        "apps/registry/src/owner: ownerApp(filing: Filing, ears: Ears, shelf: ScriptShelf): Hono",
+        "apps/registry/src/records: class Records { constructor(path: string); read(): State; update<R>(change: (state: State) => R): R; saveCouple(couple: CoupleRecord): void; couple(id: string): CoupleRecord | null; takeTicket(filedAt: string): Ticket; waiting(): CoupleRecord[] }",
+        "apps/registry/src/seed: seed(box: FileCabinet, rootId: string): Promise<string[]>",
+        "apps/registry/test/cabinet: class FakeCabinet implements FileCabinet { readonly items: Stored[]; uploads: number; failOnUpload: number | null; down: boolean; list(folderId: string): Promise<BoxItem[]>; download(fileId: string): Promise<Uint8Array>; ensureFolder(parentId: string, name: string): Promise<string>; upload(parentId: string, name: string, bytes: Uint8Array, modifiedAt?: string): Promise<Uploaded>; names(...path: string[]): string[] }",
+        "@jm/shared/api: type FileAnswer = ClerkAnswer | { status: \"unavailable\" } | { status: \"limit\" } | { status: \"mismatch\" }",
+        "@jm/shared/api: interface PublicList { list: WeddingList | null; stale: boolean }",
+        "@jm/shared/gateway: class Gateway { readonly service: string; constructor(service: string, base: string, fetchLike?: FetchLike); send(path: string, init: RequestInit, timeoutMs: number): Promise<Response>; ok(path: string, init: RequestInit, timeoutMs: number): Promise<Response> }",
+        "@jm/shared/limits: class DailyLimits { constructor(path: string, now?: () => Date); take(charges: readonly Charge[]): boolean; used(name: string): number; visitor(address: string): string }",
+        "@jm/shared/scripts: class ScriptShelf { constructor(dir: string); save(id: string, written: { lines: Record<string, string>; stock: readonly string[]; model: string }, audio: Record<string, Uint8Array | null>, voice: string, now: Date): void; load(id: string, source: DotScript[\"source\"], audioUrl: (slot: string) => string): DotScript | null; audio(id: string, slot: string): Uint8Array<ArrayBuffer> | null }",
+        "scripts/fly: const isMain: (url: string) => boolean",
+        "scripts/sites: buildSite(sprite: keyof typeof SITES, into?: string): Promise<void>"
+      ],
+      "gate": {
+        "run": "npm run gate -- scripts/test/local.test.ts",
+        "expect": "PASS"
+      },
+      "commit": "feat: run both servers locally with a pretend Box",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "release:3",
+      "subsystem": "release",
+      "title": "Deploy, jobs and live checks",
+      "plan": "docs/superpowers/plans/2026-12-30-release.md",
+      "depends_on": [
+        "scaffold-proof:3",
+        "shared:1",
+        "shared:3",
+        "shared:4",
+        "release:1"
+      ],
+      "effort": "high",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "scripts/deploy.ts",
+          "scripts/jobs.ts",
+          "scripts/live.ts"
+        ],
+        "modify": [],
+        "test": [
+          "scripts/test/deploy.test.ts",
+          "scripts/test/live.test.ts"
+        ]
+      },
+      "provides": [
+        "scripts/deploy: deploy(fly: Fly, env: Settings, say: (line: string) => void, chapelOnly?: boolean): void",
+        "scripts/deploy: const registrySettings: (fly: Fly, env: Settings) => Record<string, string>",
+        "scripts/deploy: const chapelSettings: (fly: Fly, env: Settings) => Record<string, string>",
+        "scripts/jobs: runDailyNow(fly: Fly, now: Date): string",
+        "scripts/jobs: rehearse(fly: Fly, env: Record<string, string | undefined>, only: readonly string[], into?: string): string",
+        "scripts/jobs: const seedBox: (fly: Fly) => string",
+        "scripts/live: checkScheduledRun(fly: Fly, fetchLike: typeof fetch): Promise<Check[]>",
+        "scripts/live: interface Check { name: string; ok: boolean; detail: string }",
+        "scripts/live: checkLive(fly: Fly, fetchLike: typeof fetch, folderLink: string, now?: Date): Promise<Check[]>",
+        "scripts/live: checkSettled(fly: Fly, fetchLike: typeof fetch): Promise<Check[]>",
+        "scripts/live: const toMarkdown: (title: string, checks: readonly Check[], when: Date) => string"
+      ],
+      "requires": [
+        "@jm/shared/api: interface Answer { objection: number; choice: Choice }",
+        "@jm/shared/api: type FileAnswer = ClerkAnswer | { status: \"unavailable\" } | { status: \"limit\" } | { status: \"mismatch\" }",
+        "@jm/shared/api: interface FinishView { certificate: Certificate; downloads: Links }",
+        "@jm/shared/api: interface PublicList { list: WeddingList | null; stale: boolean }",
+        "@jm/shared/ceremony: interface CeremonyView extends Ceremony { script: DotScript }",
+        "@jm/shared/pacific: const pacificDay: (at: Date) => string",
+        "scripts/build: build(): Promise<void>",
+        "scripts/config: const CHAPEL: { readonly name: \"chapel\"; readonly label: \"chapel\"; readonly idle: \"30s\"; readonly dollars: \"3\" }",
+        "scripts/config: const CLERK_URL = \"http://clerk--registry.sprite.internal\"",
+        "scripts/config: const DAILY = \"daily-wedding\"",
+        "scripts/config: const HOME = \"/home/sprite/app\"",
+        "scripts/config: const LIMITS: { readonly registry: { readonly FRESH_PER_DAY: \"40\" }; readonly chapel: { readonly REGISTRY_WAKES: \"150\"; readonly FILINGS: \"200\"; readonly FILINGS_PER_VISITOR: \"10\"; readonly ANSWERS: \"400\"; readonly ANSWERS_PER_VISITOR: \"20\" } }",
+        "scripts/config: const OWNER_URL = \"http://http--registry.sprite.internal\"",
+        "scripts/config: const REGISTRY: { readonly name: \"registry\"; readonly label: \"registry\"; readonly idle: \"15s\"; readonly dollars: \"1\" }",
+        "scripts/fly: class Fly { constructor(run: Run, org: string); try(command: string, ...args: string[]): Ran; must(command: string, ...args: string[]): string; sh(sprite: string, script: string, env?: Record<string, string>, timeout?: string): Ran; mustSh(sprite: string, script: string, env?: Record<string, string>, timeout?: string): string; gateway(sprite: string, service: string): string | null; mustGateway(sprite: string, service: string): string; url(sprite: string): string; serviceUrl(sprite: string, service: string): string; service(sprite: string, name: string, port: number, env: Record<string, string>, command: readonly string[], cwd?: string): void }",
+        "scripts/fly: const isMain: (url: string) => boolean",
+        "scripts/fly: openFly(): Fly",
+        "scripts/setup: const NODE_SCRIPT: string",
+        "scripts/test/fake-fly: const connected: (service: string) => string",
+        "scripts/test/fake-fly: const failed: Ran",
+        "scripts/test/fake-fly: fakeFly(answers?: [RegExp, string | Ran][]): { fly: Fly; commands: string[] }"
+      ],
+      "gate": {
+        "run": "npm run gate -- scripts/test/deploy.test.ts scripts/test/live.test.ts",
+        "expect": "PASS"
+      },
+      "commit": "feat: script the deploy, the jobs and the live checks",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "release:4",
+      "subsystem": "release",
+      "title": "First deploy",
+      "plan": "docs/superpowers/plans/2026-12-30-release.md",
+      "depends_on": [
+        "scaffold-proof:6",
+        "chapel:2",
+        "release:3"
+      ],
+      "effort": "high",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "docs/gates/live-check.md",
+          "rehearsal/potluck/script.json",
+          "rehearsal/potluck/blood-test.mp3",
+          "rehearsal/potluck/vows.mp3",
+          "rehearsal/potluck/objection-1.mp3",
+          "rehearsal/potluck/reply-1-older.mp3",
+          "rehearsal/potluck/reply-1-newer.mp3",
+          "rehearsal/potluck/reply-1-both.mp3",
+          "rehearsal/potluck/objection-2.mp3",
+          "rehearsal/potluck/reply-2-older.mp3",
+          "rehearsal/potluck/reply-2-newer.mp3",
+          "rehearsal/potluck/reply-2-both.mp3",
+          "rehearsal/potluck/objection-3.mp3",
+          "rehearsal/potluck/reply-3-older.mp3",
+          "rehearsal/potluck/reply-3-newer.mp3",
+          "rehearsal/potluck/reply-3-both.mp3",
+          "rehearsal/potluck/pronounced.mp3",
+          "rehearsal/cabin/script.json",
+          "rehearsal/cabin/blood-test.mp3",
+          "rehearsal/cabin/vows.mp3",
+          "rehearsal/cabin/objection-1.mp3",
+          "rehearsal/cabin/reply-1-older.mp3",
+          "rehearsal/cabin/reply-1-newer.mp3",
+          "rehearsal/cabin/reply-1-both.mp3",
+          "rehearsal/cabin/pronounced.mp3",
+          "rehearsal/mirror/script.json",
+          "rehearsal/mirror/blood-test.mp3",
+          "rehearsal/mirror/refusal.mp3",
+          "rehearsal/hand-me-down/script.json",
+          "rehearsal/hand-me-down/blood-test.mp3",
+          "rehearsal/hand-me-down/refusal.mp3"
+        ],
+        "modify": [],
+        "test": []
+      },
+      "provides": [],
+      "requires": [],
+      "gate": {
+        "run": "npm run live",
+        "expect": "LIVE CHECK: PASS"
+      },
+      "commit": "feat: put the chapel live",
+      "human_gate": true,
+      "gate_profile": "deploy",
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "release:5",
+      "subsystem": "release",
+      "title": "Measure what it costs",
+      "plan": "docs/superpowers/plans/2026-12-30-release.md",
+      "depends_on": [
+        "release:4"
+      ],
+      "effort": "medium",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "docs/gates/cost-check.md"
+        ],
+        "modify": [
+          "scripts/config.ts"
+        ],
+        "test": []
+      },
+      "provides": [],
+      "requires": [],
+      "gate": {
+        "run": "if ((Select-String -Path docs/gates/cost-check.md -Pattern '^\\| (chapel|registry) \\| \\$\\d+\\.\\d\\d \\|' | Measure-Object).Count -eq 2) { 'PASS' } else { 'FAIL' }",
+        "expect": "PASS"
+      },
+      "commit": "docs: record the real cost",
+      "human_gate": true,
+      "gate_profile": "deploy",
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "release:6",
+      "subsystem": "release",
+      "title": "Put the finished pages live",
+      "plan": "docs/superpowers/plans/2026-12-30-release.md",
+      "depends_on": [
+        "frontend-data:2",
+        "release:2",
+        "release:4"
+      ],
+      "effort": "high",
+      "model_tier": "top",
+      "files": {
+        "create": [],
+        "modify": [
+          "docs/gates/live-check.md"
+        ],
+        "test": []
+      },
+      "provides": [],
+      "requires": [],
+      "gate": {
+        "run": "npm run live",
+        "expect": "LIVE CHECK: PASS"
+      },
+      "commit": "feat: put the finished pages live",
+      "human_gate": true,
+      "gate_profile": "deploy",
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "release:7",
+      "subsystem": "release",
+      "title": "The owner settles the gift swap couple",
+      "plan": "docs/superpowers/plans/2026-12-30-release.md",
+      "depends_on": [
+        "release:6"
+      ],
+      "effort": "medium",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "docs/gates/owner-settled.md"
+        ],
+        "modify": [],
+        "test": []
+      },
+      "provides": [],
+      "requires": [],
+      "gate": {
+        "run": "npm run live -- settled",
+        "expect": "LIVE CHECK: PASS"
+      },
+      "commit": "docs: record the owner's first settled couple",
+      "human_gate": true,
+      "gate_profile": "deploy",
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "release:8",
+      "subsystem": "release",
+      "title": "README",
+      "plan": "docs/superpowers/plans/2026-12-30-release.md",
+      "depends_on": [
+        "release:3"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [],
+        "modify": [
+          "README.md"
+        ],
+        "test": []
+      },
+      "provides": [],
+      "requires": [],
+      "gate": {
+        "run": "$want = @('# Just Merged','## Demo','## What it does','## Quickstart','## Built at 12 Days of Hack-mas 2026','## How the agent works','## Prompts & safety','## Run it','## Tech stack','## License'); $stamp = '<!-- readme-schema: R5-agent-ai v1 -->'; $lines = Get-Content README.md -Encoding UTF8; $inFence = $false; $got = foreach ($l in $lines) { if ($l -match '^\\x60{3}') { $inFence = -not $inFence } elseif (-not $inFence -and $l -cmatch '^#{1,2} ') { $l } }; $ok = ($got.Count -eq $want.Count); if ($ok) { for ($i = 0; $i -lt $want.Count; $i++) { if ($got[$i] -cne $want[$i]) { $ok = $false } } }; if ($ok -and ($lines[0] -ceq $stamp)) { 'PASS' } else { 'FAIL' }",
+        "expect": "PASS"
+      },
+      "commit": "docs: write the README",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "release:9",
+      "subsystem": "release",
+      "title": "Record the demo and draft the post, before January 1, 16:00 WAT",
+      "plan": "docs/superpowers/plans/2026-12-30-release.md",
+      "depends_on": [
+        "release:7",
+        "release:8"
+      ],
+      "effort": "medium",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "docs/gates/post-draft.md"
+        ],
+        "modify": [
+          "README.md",
+          "docs/gates/submission-draft.md"
+        ],
+        "test": []
+      },
+      "provides": [],
+      "requires": [],
+      "gate": {
+        "run": "if (-not (Select-String -Path README.md,docs/gates/submission-draft.md -Pattern 'TBD-post-build:(live-url|box-folder)') -and (Select-String -Path docs/gates/post-draft.md -Pattern '@flydotio' -Quiet) -and -not (Select-String -Path docs/gates/post-draft.md -Pattern 'LIVE_URL' -Quiet)) { 'PASS' } else { 'FAIL' }",
+        "expect": "PASS"
+      },
+      "commit": "docs: finish the demo, the post draft and the form text",
+      "human_gate": true,
+      "gate_profile": "submission",
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "release:10",
+      "subsystem": "release",
+      "title": "Check the January 1 run, after 17:00 WAT",
+      "plan": "docs/superpowers/plans/2026-12-30-release.md",
+      "depends_on": [
+        "release:9"
+      ],
+      "effort": "medium",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "docs/gates/scheduled-run.md"
+        ],
+        "modify": [
+          "docs/gates/submission-draft.md"
+        ],
+        "test": []
+      },
+      "provides": [],
+      "requires": [],
+      "gate": {
+        "run": "npm run live -- scheduled",
+        "expect": "LIVE CHECK: PASS"
+      },
+      "commit": "docs: record the January 1 scheduled run",
+      "human_gate": true,
+      "gate_profile": "deploy",
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "release:11",
+      "subsystem": "release",
+      "title": "Make the repo public, only after the user's yes",
+      "plan": "docs/superpowers/plans/2026-12-30-release.md",
+      "depends_on": [
+        "release:9"
+      ],
+      "effort": "medium",
+      "model_tier": "top",
+      "files": {
+        "create": [],
+        "modify": [],
+        "test": []
+      },
+      "provides": [],
+      "requires": [],
+      "gate": {
+        "run": "gh repo view Dotman-Bei/just-merged --json visibility --jq .visibility",
+        "expect": "PUBLIC"
+      },
+      "commit": "chore: make the repo public",
+      "human_gate": true,
+      "gate_profile": "submission",
+      "allow_empty": true,
+      "status": "pending"
+    },
+    {
+      "id": "release:12",
+      "subsystem": "release",
+      "title": "Publish the post, only after a second yes",
+      "plan": "docs/superpowers/plans/2026-12-30-release.md",
+      "depends_on": [
+        "release:11"
+      ],
+      "effort": "medium",
+      "model_tier": "top",
+      "files": {
+        "create": [],
+        "modify": [
+          "README.md",
+          "docs/gates/submission-draft.md"
+        ],
+        "test": []
+      },
+      "provides": [],
+      "requires": [],
+      "gate": {
+        "run": "if ((Select-String -Path docs/gates/submission-draft.md,README.md -Pattern 'https://(x\\.com|bsky\\.app|www\\.linkedin\\.com|www\\.reddit\\.com)/\\S+' | Select-Object -ExpandProperty Path -Unique | Measure-Object).Count -eq 2) { 'PASS' } else { 'FAIL' }",
+        "expect": "PASS"
+      },
+      "commit": "docs: link the post",
+      "human_gate": true,
+      "gate_profile": "submission",
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "release:13",
+      "subsystem": "release",
+      "title": "Submit the entry, before 22:00 WAT",
+      "plan": "docs/superpowers/plans/2026-12-30-release.md",
+      "depends_on": [
+        "release:12"
+      ],
+      "effort": "medium",
+      "model_tier": "top",
+      "files": {
+        "create": [],
+        "modify": [
+          "docs/gates/submission-draft.md"
+        ],
+        "test": []
+      },
+      "provides": [],
+      "requires": [],
+      "gate": {
+        "run": "if (Select-String -Path docs/gates/submission-draft.md -Pattern '^Submitted: 2027-01-0[12] \\d\\d:\\d\\d WAT' -Quiet) { 'PASS' } else { 'FAIL' }",
+        "expect": "PASS"
+      },
+      "commit": "docs: record the submission",
+      "human_gate": true,
+      "gate_profile": "submission",
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "drive-thru:1",
+      "subsystem": "drive-thru",
+      "title": "The window's API",
+      "plan": "docs/superpowers/plans/2026-12-30-drive-thru.md",
+      "depends_on": [
+        "scaffold-proof:2",
+        "merge:1",
+        "merge:4",
+        "shared:1",
+        "shared:3",
+        "shared:4",
+        "chapel:1",
+        "release:6"
+      ],
+      "effort": "high",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "apps/chapel/src/drive-thru.ts"
+        ],
+        "modify": [
+          "packages/shared/src/api.ts"
+        ],
+        "test": [
+          "apps/chapel/test/drive-thru.test.ts"
+        ]
+      },
+      "provides": [
+        "apps/chapel/src/drive-thru: interface DriveThruTools extends ChapelTools { writer: Writer; voice: Voice; weddingsPerVisitor: number; weddings: number }",
+        "apps/chapel/src/drive-thru: readBoxes({ older, newer }: Texts): { pair: Pair; ceremony: Ceremony } | { problem: \"empty\" | \"too_long\" }",
+        "apps/chapel/src/drive-thru: withinBreath(ceremony: Ceremony, lines: Record<string, string>): Record<string, string>",
+        "apps/chapel/src/drive-thru: addDriveThru(app: Hono, tools: DriveThruTools): void",
+        "@jm/shared/api: interface DriveThruFinish { certificate: Certificate; mergedText: string; certificateText: string }",
+        "@jm/shared/api: type DriveThruOpening = { status: \"open\"; view: CeremonyView } | { status: \"problem\"; problem: \"empty\" | \"too_long\" }"
+      ],
+      "requires": [
+        "apps/chapel/src/app: interface ChapelTools { registry: Registry; ears: Ears; shelf: ScriptShelf; limits: DailyLimits; answersPerVisitor: number; answers: number; visitorHeader: string | null }",
+        "apps/chapel/src/app: answerAloud(c: Context, tools: ChapelTools, objection: Objection, clip: Uint8Array, type: string): Promise<Heard>",
+        "apps/chapel/src/app: chapelApp(tools: ChapelTools): Hono",
+        "apps/chapel/src/app: visitorOf(c: Context, tools: Pick<ChapelTools, \"limits\" | \"visitorHeader\">): string | null",
+        "apps/chapel/src/registry: class Registry { constructor(clerk: Gateway, limits: DailyLimits, allowed: RegistryLimits, copyPath: string, now: () => Date); list(): Promise<PublicList>; wake(): void; file(request: FileRequest, seen: Hashes, visitor: string | null): Promise<FileAnswer> }",
+        "@jm/merge/certificate: certificateLines(certificate: Certificate, stamp?: Stamp | null): DocLine[]",
+        "@jm/merge/text: parseText(input: string): DocLine[]",
+        "@jm/merge/text: toText(lines: readonly DocLine[]): string",
+        "@jm/merge/wedding: interface Pair { title: string; names: FileNames; older: DocLine[]; newer: DocLine[] }",
+        "@jm/merge/wedding: marry(pair: Pair, choices: Choices): Wedding",
+        "@jm/shared/answers: const MAX_CLIP = 160000",
+        "@jm/shared/answers: choicesFor(objections: readonly Objection[], answers: readonly Answer[]): Choices | null",
+        "@jm/shared/answers: clipType(header: string | undefined): string | null",
+        "@jm/shared/answers: readAnswers(value: unknown): Answer[] | null",
+        "@jm/shared/answers: readBody<K extends string>(value: unknown, keys: readonly K[]): Record<K, unknown> | null",
+        "@jm/shared/api: interface Heard { heard: string | null; choice: Choice | null }",
+        "@jm/shared/ceremony: interface Ceremony { id: string; title: string; names: FileNames; bloodTest: BloodTest; vows: { older: string[]; newer: string[] }; objections: Objection[] }",
+        "@jm/shared/ceremony: interface CeremonyView extends Ceremony { script: DotScript }",
+        "@jm/shared/ceremony: interface DotScript { source: \"recorded\" | \"live\" | \"stock\"; lines: Record<string, DotLine> }",
+        "@jm/shared/ceremony: ceremonyFor(id: string, pair: Pair): Ceremony",
+        "@jm/shared/ceremony: slotsFor(ceremony: Ceremony): string[]",
+        "@jm/shared/deepgram: interface Voice { speak(text: string): Promise<Uint8Array> }",
+        "@jm/shared/dot: recordLines(lines: Record<string, string>, voice: Voice): Promise<Record<string, Uint8Array | null>>",
+        "@jm/shared/dot: const stockScript: (ceremony: Ceremony) => DotScript",
+        "@jm/shared/dot: writeLines(context: DotContext, writer: Writer, options: { takes: number; timeoutMs: number }): Promise<Written>",
+        "@jm/shared/gateway: class Gateway { readonly service: string; constructor(service: string, base: string, fetchLike?: FetchLike); send(path: string, init: RequestInit, timeoutMs: number): Promise<Response>; ok(path: string, init: RequestInit, timeoutMs: number): Promise<Response> }",
+        "@jm/shared/gemini: interface Writer { readonly model: string; writeJson(prompt: string, schema: JsonSchema, timeoutMs: number): Promise<unknown> }",
+        "@jm/shared/limits: class DailyLimits { constructor(path: string, now?: () => Date); take(charges: readonly Charge[]): boolean; used(name: string): number; visitor(address: string): string }",
+        "@jm/shared/scripts: class ScriptShelf { constructor(dir: string); save(id: string, written: { lines: Record<string, string>; stock: readonly string[]; model: string }, audio: Record<string, Uint8Array | null>, voice: string, now: Date): void; load(id: string, source: DotScript[\"source\"], audioUrl: (slot: string) => string): DotScript | null; audio(id: string, slot: string): Uint8Array<ArrayBuffer> | null }"
+      ],
+      "gate": {
+        "run": "npm run gate -- apps/chapel/test/drive-thru.test.ts",
+        "expect": "PASS"
+      },
+      "commit": "feat(chapel): marry two pasted texts without keeping them",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "drive-thru:2",
+      "subsystem": "drive-thru",
+      "title": "Connect it to the server and the live check",
+      "plan": "docs/superpowers/plans/2026-12-30-drive-thru.md",
+      "depends_on": [
+        "scaffold-proof:2",
+        "scaffold-proof:3",
+        "release:1",
+        "release:2",
+        "release:3",
+        "drive-thru:1"
+      ],
+      "effort": "medium",
+      "model_tier": "top",
+      "files": {
+        "create": [],
+        "modify": [
+          "apps/chapel/src/main.ts",
+          "scripts/config.ts",
+          "scripts/local.ts",
+          "scripts/live.ts"
+        ],
+        "test": [
+          "scripts/test/live.test.ts",
+          "scripts/test/build.test.ts"
+        ]
+      },
+      "provides": [],
+      "requires": [
+        "apps/chapel/src/drive-thru: addDriveThru(app: Hono, tools: DriveThruTools): void",
+        "@jm/shared/api: interface DriveThruFinish { certificate: Certificate; mergedText: string; certificateText: string }",
+        "@jm/shared/api: type DriveThruOpening = { status: \"open\"; view: CeremonyView } | { status: \"problem\"; problem: \"empty\" | \"too_long\" }",
+        "@jm/shared/gemini: class Gemini implements Writer { readonly model: string; constructor(gateway: Gateway, model: string, api: GeminiApi); writeJson(prompt: string, schema: JsonSchema, timeoutMs: number): Promise<unknown> }",
+        "@jm/shared/gemini: type GeminiApi = \"generateContent\" | \"interactions\""
+      ],
+      "gate": {
+        "run": "npm run gate -- scripts/test/build.test.ts scripts/test/live.test.ts scripts/test/local.test.ts",
+        "expect": "PASS"
+      },
+      "commit": "feat(chapel): open the drive-thru",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "drive-thru:3",
+      "subsystem": "drive-thru",
+      "title": "The window's client",
+      "plan": "docs/superpowers/plans/2026-12-30-drive-thru.md",
+      "depends_on": [
+        "shared:3",
+        "frontend-data:1",
+        "drive-thru:1"
+      ],
+      "effort": "low",
+      "files": {
+        "create": [
+          "apps/web/src/data/drive-thru.ts"
+        ],
+        "modify": [],
+        "test": [
+          "apps/web/test/drive-thru.test.ts"
+        ]
+      },
+      "provides": [
+        "apps/web/src/data/drive-thru: const getLines: (boxes: Boxes) => Promise<DotScript>",
+        "apps/web/src/data/drive-thru: interface Boxes { older: string; newer: string }",
+        "apps/web/src/data/drive-thru: const PROBLEMS: { readonly empty: \"Both boxes need some text.\"; readonly too_long: \"That's too long for the window: 5,000 characters and 100 lines a box.\" }",
+        "apps/web/src/data/drive-thru: const openWindow: (boxes: Boxes) => Promise<DriveThruOpening>",
+        "apps/web/src/data/drive-thru: const MAX_LINES = 100",
+        "apps/web/src/data/drive-thru: const driveThruHost: (boxes: Boxes) => CeremonyHost",
+        "apps/web/src/data/drive-thru: const MAX_CHARACTERS = 5000"
+      ],
+      "requires": [
+        "apps/web/src/data/api: interface CeremonyHost { listen(objection: number, clip: Blob): Promise<Heard>; finish(answers: Answer[]): Promise<FinishView | null>; file: ((answers: Answer[]) => Promise<FileAnswer>) | null }",
+        "apps/web/src/data/api: call<T>(path: string, init?: RequestInit, accept?: readonly number[]): Promise<T>",
+        "apps/web/src/data/api: const sendJson: (body: unknown) => RequestInit",
+        "@jm/shared/api: interface DriveThruFinish { certificate: Certificate; mergedText: string; certificateText: string }",
+        "@jm/shared/api: type DriveThruOpening = { status: \"open\"; view: CeremonyView } | { status: \"problem\"; problem: \"empty\" | \"too_long\" }",
+        "@jm/shared/ceremony: interface DotScript { source: \"recorded\" | \"live\" | \"stock\"; lines: Record<string, DotLine> }"
+      ],
+      "gate": {
+        "run": "npm run gate -- apps/web/test/drive-thru.test.ts",
+        "expect": "PASS"
+      },
+      "commit": "feat(web): add the drive-thru client",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "drive-thru:4",
+      "subsystem": "drive-thru",
+      "title": "Put the drive-thru live",
+      "plan": "docs/superpowers/plans/2026-12-30-drive-thru.md",
+      "depends_on": [
+        "release:8",
+        "drive-thru:2",
+        "drive-thru:3"
+      ],
+      "effort": "medium",
+      "model_tier": "top",
+      "files": {
+        "create": [],
+        "modify": [
+          "README.md",
+          "docs/gates/live-check.md"
+        ],
+        "test": []
+      },
+      "provides": [],
+      "requires": [],
+      "gate": {
+        "run": "npm run live",
+        "expect": "LIVE CHECK: PASS"
+      },
+      "commit": "feat: open the drive-thru",
+      "human_gate": true,
+      "gate_profile": "deploy",
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "wedding-column:1",
+      "subsystem": "wedding-column",
+      "title": "Write the notice",
+      "plan": "docs/superpowers/plans/2026-12-30-wedding-column.md",
+      "depends_on": [
+        "scaffold-proof:2",
+        "merge:4",
+        "merge:5",
+        "shared:3",
+        "shared:4",
+        "release:1",
+        "release:2",
+        "release:6"
+      ],
+      "effort": "medium",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "apps/registry/src/column.ts"
+        ],
+        "modify": [
+          "apps/registry/src/main.ts",
+          "scripts/local.ts"
+        ],
+        "test": [
+          "apps/registry/test/column.test.ts"
+        ]
+      },
+      "provides": [
+        "apps/registry/src/column: stockAnnouncement({ title, names, settledBy, certificate }: FinishedWedding): string",
+        "apps/registry/src/column: columnist(writer: Writer): (wedding: FinishedWedding) => Promise<string>"
+      ],
+      "requires": [
+        "@jm/content/couples: const BOOKINGS: readonly BookingContent[]",
+        "@jm/content/couples: const linesOf: (couple: CoupleContent) => CoupleLines",
+        "@jm/merge/wedding: marry(pair: Pair, choices: Choices): Wedding",
+        "@jm/shared/api: interface FinishedWedding { id: string; title: string; names: FileNames; date: string; settledBy: \"agent\" | \"owner\"; number: string; filedAt: string; certificate: Certificate; links: Links; announcement: string | null }",
+        "@jm/shared/ceremony: const spokenName: (name: string) => string",
+        "@jm/shared/check: checkLine(line: string, known: Known): LineCheck",
+        "@jm/shared/gemini: interface Writer { readonly model: string; writeJson(prompt: string, schema: JsonSchema, timeoutMs: number): Promise<unknown> }"
+      ],
+      "gate": {
+        "run": "npm run gate -- apps/registry/test/column.test.ts scripts/test/build.test.ts scripts/test/local.test.ts",
+        "expect": "PASS"
+      },
+      "commit": "feat(registry): write the wedding column",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "wedding-column:2",
+      "subsystem": "wedding-column",
+      "title": "Put the column live",
+      "plan": "docs/superpowers/plans/2026-12-30-wedding-column.md",
+      "depends_on": [
+        "release:8",
+        "wedding-column:1"
+      ],
+      "effort": "medium",
+      "model_tier": "top",
+      "files": {
+        "create": [],
+        "modify": [
+          "README.md",
+          "docs/gates/live-check.md"
+        ],
+        "test": []
+      },
+      "provides": [],
+      "requires": [],
+      "gate": {
+        "run": "npm run live",
+        "expect": "LIVE CHECK: PASS"
+      },
+      "commit": "feat: publish the wedding column",
+      "human_gate": true,
+      "gate_profile": "deploy",
+      "allow_empty": false,
+      "status": "pending"
+    }
+  ]
+}

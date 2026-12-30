@@ -51,7 +51,7 @@ One npm-workspaces repo, strict TypeScript, ESM:
 | `apps/chapel` | public server |
 | `apps/registry` | clerk, owner API, daily run |
 | `apps/web` | one React app with two entries: public and owner |
-| `scripts` | connector proof, seeding Box, rehearsal, deploy, live checks |
+| `scripts` | connector proof, seeding Box, rehearsal, deploy, live checks, and a local version with a pretend Box |
 
 Tools: Hono on Node, React with Vite, Vitest, `fflate` for the Word container, `@xmldom/xmldom` for its XML. Plans pin the versions.
 
@@ -60,7 +60,7 @@ Tools: Hono on Node, React with Vite, Vitest, `fflate` for the Word container, `
 ### 4.1 Lines
 A line is a heading, a paragraph or a list item. Blank lines are not counted. A document is a list of `{ kind: "heading" | "paragraph" | "item", level, text }`.
 
-- **Word files:** the reader accepts only those three kinds. If the file holds anything else (table, image, text box, comment, tracked change, footnote, field, header or footer with text), it is refused with the reason. Nothing is dropped quietly. Bold, italics and fonts are not carried over.
+- **Word files:** the reader accepts only those three kinds. If the file holds anything else (table, image, text box, comment, tracked change, footnote, field, header or footer that holds anything), it is refused with the reason. Nothing is dropped quietly. Bold, italics and fonts are not carried over.
 - **Pasted text:** `#` starts a heading, `-`, `*` or `1.` starts a list item, and anything else is a paragraph.
 
 ### 4.2 Comparing two lines
@@ -142,7 +142,7 @@ A visitor is counted by a keyed hash of their network address, with a key that c
 ### 5.3 When something fails
 | Failure | What the visitor gets |
 |---|---|
-| Over a limit; Gemini errors or takes over 8 s | stock lines |
+| Over a limit; Gemini errors or takes over 8 s | stock lines. In the drive-thru, one that quotes the visitor's own text is shown but not spoken |
 | Deepgram voice down | captions; organ and bells still play |
 | Deepgram hearing down, or microphone refused | tapping |
 | Registry or Box down | the wedding and download still work; the page says it isn't on file yet and offers a retry; no stamp |
@@ -153,10 +153,11 @@ A visitor is counted by a keyed hash of their network address, with a key that c
 
 Reverend Dot Docx gossips about files as if they were family. Every joke rests on a true fact about them. House rules: no real performer's name or likeness, no religion, no jokes about people named in the files.
 
-- **Models:** Gemini `gemini-3.8-flash` (name in configuration), JSON output with a schema. Voice: Deepgram `aura-2-janus-en`, MP3.
+- **Models:** Gemini `gemini-3.5-flash-lite` (name in configuration), JSON output with a schema. Voice: Deepgram `aura-2-janus-en`, MP3.
+- **Gemini's free limits:** 15 requests a minute and 500 a day for this model, shared by both Sprites (`updates.md` section 6; 3.8 Flash gets only 20 a day). The rehearsal and the morning run keep requests 5 seconds apart, 12 a minute at most. The drive-thru makes one request per wedding and uses stock lines if Gemini refuses.
 - **Rehearsal (lobby):** the agent writes Dot's lobby lines itself, on the `chapel` Sprite, through the Gemini connector, then records them with Deepgram. Nobody types them in. It saves text and audio with the model name and date, and a copy goes in the repo. It runs once after deploy, not daily. A disliked line gets another take, never a hand edit. The page labels these lines as recorded.
 - **Lines needed per couple:** blood test, vows, one question per staged objection, one reply per answer (older, newer, both), pronounced. Couples with no wedding need only the blood test and the refusal.
-- **Line check (code):** at most 240 characters. Every number and every name must appear in the two files or in the facts code worked out (percentages, counts, dates, file names). "One", "two" and "both" are always allowed, because every wedding joins two files into one. Words on the house-rules list are refused.
+- **Line check (code):** at most 240 characters. Every number and every name must appear in the two files or in the facts code worked out (percentages, counts, dates, file names). "One", "two" and "both" are always allowed, because every wedding joins two files into one. Words on the house-rules list are refused. A sentence's first word always has a capital, so there the name check only refuses common first and stage names.
 - **Fallback:** a line that fails gets up to two more takes, except in the drive-thru, where there is one call. After that, code uses a stock line for that slot.
 
 ## 7. The registry
@@ -239,7 +240,7 @@ Contents, data and states only. Layout, colours, fonts and component looks, incl
 | Public | `/wedding/:coupleId` Ceremony | the five steps for a lobby couple | `GET /api/couples/:id`, `POST /api/answer`, `POST /api/finish`, `POST /api/file` |
 | Public | `/registry` Registry | every wedding the agent ran or the owner settled, newest first, **with the wedding column: each wedding's announcement appears here and nowhere else**; waiting couples; today's visitor weddings as a count only | `GET /api/registry` |
 | Public | `/registry/:id` Certificate | one certificate: every line, choices, stamp, Box links | `GET /api/registry` |
-| Public | `/drive-thru` Drive-thru | two text boxes, the second labelled as the newer version; the privacy notice; then the same ceremony without "Filed" | `POST /api/drive-thru`, `POST /api/drive-thru/lines`, `POST /api/answer`, `POST /api/drive-thru/finish` |
+| Public | `/drive-thru` Drive-thru | two text boxes, the second labelled as the newer version; the privacy notice; then the same ceremony without "Filed" | `POST /api/drive-thru`, `POST /api/drive-thru/lines`, `POST /api/drive-thru/answer`, `POST /api/drive-thru/finish` |
 | Owner | `/` | waiting couples, and what is already settled | `GET /api/waiting` |
 | Owner | `/wedding/:id` | the same ceremony, ending in "Filed" | `GET /api/waiting/:id`, `POST /api/answer`, `POST /api/waiting/:id/settle` |
 
@@ -306,12 +307,13 @@ Each item is recorded as pass or fail, with its output, in `docs/gates/connector
 
 ## 13. Subsystems, order and cut gate
 
-Each row is its own plan. The first six are the core.
+Each row is its own plan. The first seven are the core.
 
 | Order | Plan | Needs |
 |---|---|---|
 | 1 | `scaffold-proof`: repo setup, connector proof | the user's three connectors |
 | 1, alongside | `merge`: §4 and the couples' text | nothing |
+| 1, alongside | `shared`: limits, hearing answers, the ceremony, Dot's lines and their check | merge |
 | 2 | `registry`: Box, clerk, filing; then the daily run and owner API | proof, merge |
 | 2 | `chapel`: lobby API, hearing, limits, rehearsal | proof, merge |
 | 2 | `frontend-data`: types, clients, hooks, ceremony state, sound | the API shapes above |
