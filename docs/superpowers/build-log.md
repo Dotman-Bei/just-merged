@@ -41,6 +41,7 @@ One row per dispatch. The orchestrator re-runs every gate itself, compares each 
 | frontend-ui:5 | top | opus | claude-opus-5-6 | medium, medium | second run: the first stopped, correctly, on a layout fault (note 12) | 116d976 |
 | scaffold-proof:5 | human gate | - | - | - | passed: gates P1 to P6 in the gate ledger | none, no files |
 | scaffold-proof:6 | human gate | - | - | - | passed: gates P7 to P9; `npm run proof -- check` run again by the orchestrator | f094527 |
+| release:4 | human gate | - | - | - | passed: gate C1, LIVE CHECK: PASS (note 14) | be3ec69 |
 
 ## Notes
 
@@ -57,3 +58,4 @@ One row per dispatch. The orchestrator re-runs every gate itself, compares each 
 11. Before `drive-thru:4` runs, check the README line it adds, "Nothing you paste is kept or filed." The app keeps nothing, but the drive-thru notice says Google may use pasted text to improve its products.
 12. The first page pictures showed that hold-to-speak and its notice ended below a 1440 by 900 window, which the design reference rules out. The architect added `frontend-ui:8` (761552c), and `npm run fits` and `npm run shots` now measure where things end.
 13. Never run `npm run fits` or `npm run shots` beside the test suite. The suite deletes and rebuilds `dist/`, which the pretend chapel serves, so pages fail to load.
+14. The cabin couple was recorded again after the live check ran. Before the commit, the orchestrator compared all 26 lines and recordings on the public site with the files in `rehearsal/`: every one is identical, and every line passes `checkLine`. Nothing was filed.
