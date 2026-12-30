@@ -37,6 +37,8 @@ One row per dispatch. The orchestrator re-runs every gate itself, compares each 
 | frontend-ui:4 | standard | sonnet | claude-sonnet-5-6 | low, high | first try, matches the plan and the reference | bb8abba |
 | release:8 | standard | sonnet | claude-sonnet-5-6 | medium, high | second run, after the plan was corrected (note 9) | bf4ba8f |
 | scaffold-proof:7 | standard | sonnet | claude-sonnet-5-6 | low, high | first try, matches the plan (note 10) | adbb7e6 |
+| frontend-ui:8 | standard | sonnet | claude-sonnet-5-6 | low, high | first try, matches the plan (notes 12 and 13) | 112d107 |
+| frontend-ui:5 | top | opus | claude-opus-5-6 | medium, medium | second run: the first stopped, correctly, on a layout fault (note 12) | 116d976 |
 
 ## Notes
 
@@ -51,3 +53,5 @@ One row per dispatch. The orchestrator re-runs every gate itself, compares each 
 9. The first README claimed more than the code does in five places. The architect corrected the plan (b95b4a7), and the README was built again from it.
 10. The pages promise that recordings aren't kept, but Deepgram may store a request for training unless it says `mip_opt_out=true`. A new task, `scaffold-proof:7`, adds that to every request. Deepgram's documentation says opting out can affect the price, and gives no figure on the pages read. Visitors can send at most 400 clips of 6 seconds a day.
 11. Before `drive-thru:4` runs, check the README line it adds, "Nothing you paste is kept or filed." The app keeps nothing, but the drive-thru notice says Google may use pasted text to improve its products.
+12. The first page pictures showed that hold-to-speak and its notice ended below a 1440 by 900 window, which the design reference rules out. The architect added `frontend-ui:8` (761552c), and `npm run fits` and `npm run shots` now measure where things end.
+13. Never run `npm run fits` or `npm run shots` beside the test suite. The suite deletes and rebuilds `dist/`, which the pretend chapel serves, so pages fail to load.
