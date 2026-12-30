@@ -1,0 +1,14 @@
+{
+  "name": "just-merged-demo",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Records and assembles the Just Merged demo video. Code only: captures, voices and renders are git-ignored.",
+  "dependencies": {
+    "@remotion/cli": "4.0.487",
+    "@remotion/media": "4.0.487",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.487"
+  }
+}

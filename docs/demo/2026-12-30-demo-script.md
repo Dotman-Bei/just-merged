@@ -32,26 +32,26 @@ The event publishes no weights (`docs/resources/2026-12-26-hackmas/event.md`). T
 
 | # | item | how to verify | ✓ |
 |---|---|---|---|
-| 1 | App running — the live chapel, https://chapel-caf67.sprites.app (nothing to start) | `/api/couples/potluck` and `/api/registry` answer 200 | |
-| 2 | Demo data — the potluck couple with its recorded lines; the registry shows No. 0007 (agent) and No. 0008 (owner), none waiting | the potluck answer holds three objections; the registry answer holds both numbers; this address has a filing left today (10 a day, resets 09:00 WAT) | |
-| 3 | Wallet state — N/A: no wallet | N/A | |
-| 4 | Browser hygiene — a fresh, hidden Playwright Chromium context with no profile or extensions, 1920×1080 output, no loading screen at the start of any clip | a test frame is 1920×1080 and fully drawn | |
-| 5 | Desktop hygiene — nothing from the desktop is captured: only the headless page is recorded | the frames show the page and nothing else | |
-| 6 | Capture toolchain — Node 22, ffmpeg 9.0.2, Playwright 1.66.0 with its Chromium, Kokoro 0.9.4, the Remotion 4.0.487 already installed on this computer (`docs/tollgate/2026-12-26-tollgate.md`, rows 9, 10, 11, 19) | each answers its version; a short test clip has picture and the app's sound | |
-| 7 | Assets — title cards in the app's own fonts, colours and drawings (`apps/web/assets`, `apps/web/src/ui/art.tsx`); no music file | the cards render and are readable at phone size | |
+| 1 | App running — the live chapel, https://chapel-caf67.sprites.app (nothing to start) | `/api/couples/potluck` and `/api/registry` answer 200 | ✓ |
+| 2 | Demo data — the potluck couple with its recorded lines; the registry shows No. 0007 (agent) and No. 0008 (owner), none waiting | the potluck answer holds three objections; the registry answer holds both numbers; this address has a filing left today (10 a day, resets 09:00 WAT) | ✓ |
+| 3 | Wallet state — N/A: no wallet | N/A | ✓ |
+| 4 | Browser hygiene — a fresh, hidden Playwright Chromium context with no profile or extensions, 1920×1080 output, no loading screen at the start of any clip | a test frame is 1920×1080 and fully drawn | ✓ |
+| 5 | Desktop hygiene — nothing from the desktop is captured: only the headless page is recorded | the frames show the page and nothing else | ✓ |
+| 6 | Capture toolchain — Node 22, ffmpeg 9.0.2, Playwright 1.66.0 with its Chromium, Kokoro 0.9.4, the Remotion 4.0.487 already installed on this computer (`docs/tollgate/2026-12-26-tollgate.md`, rows 9, 10, 11, 19) | each answers its version; a short test clip has picture and the app's sound | ✓ |
+| 7 | Assets — title cards in the app's own fonts, colours and drawings (`apps/web/assets`, `apps/web/src/ui/art.tsx`); no music file | the cards render and are readable at phone size | ✓ |
 
 ## 3 — Shot list
 
 | id | seconds | visual (route/action/window) | narration cue | driver | wallet verbs | gate assertion | retakes | take |
 |---|---|---|---|---|---|---|---|---|
-| S1 | 6 | Title card: the "Just Merged" sign over the two files, "Potluck FINAL: Dinner is at 6:00 pm" and "Potluck FINAL (1): Dinner is at 7:30 pm", all on screen from the first frame | S1 "Two files, both…" | screencast | N/A | both times are readable in frame 1 | 3 | |
-| S2 | 8.5 | `/wedding/potluck`: the door, "Start the ceremony"; the organ; zoom on 57% and Dot | S2 "So we're marrying…" | screencast | N/A | "57%" on screen; organ and Dot's whole line audible | 3 | |
-| S3 | 16.5 | Objection 1, the one shown in full: zoom on 6:00 against 7:30 while Dot asks; hold to speak; "seven thirty"; the kept line, what Dot heard, her reply | S3 (no narration) | screencast | N/A | the page shows `Heard "seven thirty"` and "Keeping the newer line"; Dot's two lines are whole | 3 | |
-| S4 | 2 | Title card: "TWO MORE. TAPPED." with the two newer lines, "Headcount: 14" and "Marcus brings the ham" | S4 "Two more fights…" | screencast | N/A | the card is readable | 3 | |
-| S5 | 7.5 | "Pronounce them merged": the bells, the two files join, "Just merged!", Dot pronounces | S5 (no narration) | screencast | N/A | "Just merged!" on screen; bells and Dot's whole line audible | 3 | |
-| S6 | 5 | The "Filed" stamp, then the merged file in Box, zoomed on the text: the dinner time, then the nut allergy line. No account details in frame | S6 "One file, filed…" | screencast | N/A | "7:30" and the nut allergy line readable; no personal name in frame | 3 | |
-| S7 | 9 | Title card "WEDNESDAY, 8:00 AM", then `/registry` zoomed on the shopping list, "Married by the agent", with the gift swap, "Settled by the owner" | S7 "Wednesday at eight…" | screencast | N/A | both entries readable; the page is fully loaded when the clip starts | 3 | |
-| S8 | 4.5 | End card: "Just Merged", `chapel-caf67.sprites.app`, "Fly.io Sprites, Box, Gemini, Deepgram" | S8 "Just Merged. Two…" | screencast | N/A | the address is readable | 3 | |
+| S1 | 6 | Title card: the "Just Merged" sign over the two files, "Potluck FINAL: Dinner is at 6:00 pm" and "Potluck FINAL (1): Dinner is at 7:30 pm", all on screen from the first frame | S1 "Two files, both…" | screencast | N/A | both times are readable in frame 1 | 3 | card |
+| S2 | 8.5 | `/wedding/potluck`: the door, "Start the ceremony"; the organ; zoom on 57% and Dot | S2 "So we're marrying…" | screencast | N/A | "57%" on screen; organ and Dot's whole line audible | 3 | 1 |
+| S3 | 16.5 | Objection 1, the one shown in full: zoom on 6:00 against 7:30 while Dot asks; hold to speak; "seven thirty"; the kept line, what Dot heard, her reply | S3 (no narration) | screencast | N/A | the page shows `Heard "seven thirty"` and "Keeping the newer line"; Dot's two lines are whole | 3 | 1 |
+| S4 | 2 | Title card: "TWO MORE. TAPPED." with the two newer lines, "Headcount: 14" and "Marcus brings the ham" | S4 "Two more fights…" | screencast | N/A | the card is readable | 3 | card |
+| S5 | 7.5 | "Pronounce them merged": the bells, the two files join, "Just merged!", Dot pronounces | S5 (no narration) | screencast | N/A | "Just merged!" on screen; bells and Dot's whole line audible | 3 | 1 |
+| S6 | 5 | The "Filed" stamp, then the merged file in Box, zoomed on the text: the dinner time, then the nut allergy line. No account details in frame | S6 "One file, filed…" | screencast | N/A | "7:30" and the nut allergy line readable; no personal name in frame | 3 | 1 |
+| S7 | 9 | Title card "WEDNESDAY, 8:00 AM", then `/registry` zoomed on the shopping list, "Married by the agent", with the gift swap, "Settled by the owner" | S7 "Wednesday at eight…" | screencast | N/A | both entries readable; the page is fully loaded when the clip starts | 3 | 1 |
+| S8 | 4.5 | End card: "Just Merged", `chapel-caf67.sprites.app`, "Fly.io Sprites, Box, Gemini, Deepgram" | S8 "Just Merged. Two…" | screencast | N/A | the address is readable | 3 | card |
 
 ## 4 — Narration script
 
@@ -91,14 +91,14 @@ What is real and what is made: the ceremony, the spoken answer's recognition, th
 
 | check | scene(s) | pass/fail | note |
 |---|---|---|---|
-| money shot visible | S3 | | |
-| text legible at 1080p | all | | |
-| captions present + synced | all | | |
-| no capture yellow border | all | | |
-| no secret / no address that shouldn't be on screen | all | | |
-| per-scene duration within budget | all | | |
-| total duration within ±10% | all | | |
-| audio present, loudness sane | all | | |
+| money shot visible | S3 | pass | the kept line, what Dot heard and her reply |
+| text legible at 1080p | all | pass | titles, times and captions are large; the Registry body text and the app's small print are secondary and small on a phone |
+| captions present + synced | all | pass | narrator and visitor from word timings; Dot by phrase where zoomed |
+| no capture yellow border | all | pass | headless page recording; the yellow is the app's own |
+| no secret / no address that shouldn't be on screen | all | pass | Box pictures hold document text only; no personal name in any checked frame |
+| per-scene duration within budget | all | pass | S8 is 0.8s under, to cut a silent tail |
+| total duration within ±10% | all | pass | 57.3s against 59s |
+| audio present, loudness sane | all | pass | -14.0 LUFS, true peak -1.5; no narration over Dot or the visitor |
 
 ## 7 — Publish block
 
@@ -121,3 +121,9 @@ What is real and what is made: the ceremony, the spoken answer's recognition, th
 | 2026-12-30 | superseded-edit (the whole script rewritten from scratch at the user's request: new story order, shot list, narration and length; the earlier script was never approved, and the video made from it is kept but not reused) | demo-studio |
 | 2026-12-30 | scripted | demo-studio |
 | 2026-12-30 | approved (the script as written, Dot's blood test joke kept) | user |
+| 2026-12-30 | approved (storyboard stills, with the page border framed out of the objection and "Just merged" shots; narrator am_michael, visitor bm_george) and consent to record | user |
+| 2026-12-30 | pre-flight verified (one rehearsal with filing blocked; both gates passed) | demo-studio |
+| 2026-12-30 | recorded (8/8 scenes; take 1 passed every gate and filed No. 0010; S1, S4, S8 are title cards) | demo-studio |
+| 2026-12-30 | assembled (just-merged-demo-v2.mp4, 1920×1080, 57.3s; the old video kept) | demo-studio |
+| 2026-12-30 | QC passed (after fixing a cut-off reply shot, small Box text and a one-frame early cut) | demo-studio |
+| 2026-12-30 | watched (final cut approved as it is; not uploaded, the user attaches the file to the post) | user |
