@@ -84,12 +84,12 @@ Re-check the event page daily. Pinecone brief is out (see the pack's `updates.md
 | 0 | done | `docs/idea-forge/2026-12-27-just-merged-brief.md` (baa07a0) | guide reviewed 12-27: pushed, all required fields present, repo renamed, kickoff block matches the template | `opus` / `max` as kickoff (model id not reported to guide) |
 | 1 | done | spec, 9 plans, 41 tasks (13 human), `manifest.json`, submission draft, stack requirements (80e4730) | guide reviewed 12-30: model and gates checked; one plan bug (two labels on the shared connectors, which grants nobody) **fixed in 87b081b**: Gemini and Deepgram take the label `just-merged`, Box takes `registry`; verified 12-30 | `claude-opus-5-6` |
 | 1.5 | done | `docs/design/frontend-reference.md` (Yellowbird), frontend-ui plan, manifest 48 tasks (421becc) | guide checked 12-30: release:6 waits for ui 3-5. Both open items fixed and verified (38eb152) | |
-| 2 | building | `docs/superpowers/build-log.md` | guide checked 12-30 13:13 at e0863b4: `tsc` clean, 258 of 258 tests pass, `.env` absent and ignored. Objection page layout still being fixed | |
+| 2 | building (34 of 50) | `docs/superpowers/build-log.md` | C1 done: chapel live at https://chapel-caf67.sprites.app, committed as release:4 (be3ec69); guide saw the finished lobby live 12-30 | |
 | 2.5 | pending | | | |
 | 3 | preflight done (P1-P9) | `docs/gates/connector-proof.md` (f094527), gate ledger (d3aa809) | guide checked 12-30 13:37: all 9 proof checks PASS; no personal details in the report | |
 
 ## Next action
-User: decide the Box account's display name (visitors see it), tell the orchestrator scaffold-proof:5 and :6 passed, run C1 (`release:4`). C3 is due Dec 31 18:00.
+User: run C3 (deploy, try on phone and computer, `npm run live`), due Dec 31 18:00. C2 cost check from about 16:45 on 12-30.
 
 ## Timeline (WAT, supersedes Calendar targets)
 Dec 30: plans, 1.5, connector proof, merge. Dec 31 18:00: cut gate (drive-thru and column dropped unless the lobby wedding is live and filing to Box). Jan 1 before 16:00: demo recorded, post drafted, repo checked. Jan 1 17:00: scheduled run marries the brunch couple. Jan 1 17:00-22:00: check evidence, repo public, post, submit. Deadline Jan 2 08:59.
