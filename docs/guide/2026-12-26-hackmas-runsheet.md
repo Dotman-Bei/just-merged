@@ -89,7 +89,7 @@ Re-check the event page daily. Pinecone brief is out (see the pack's `updates.md
 | 3 | preflight done (P1-P9) | `docs/gates/connector-proof.md` (f094527), gate ledger (d3aa809) | guide checked 12-30 13:37: all 9 proof checks PASS; no personal details in the report | |
 
 ## Next action
-User: run C3 (deploy, try on phone and computer, `npm run live`), due Dec 31 18:00. C2 cost check from about 16:45 on 12-30.
+User: C3 passed 12-30 14:12, so the cut gate is met and the drive-thru and column are on. Build session commits release:6 and starts them. Design session fixes the speak button (below the fold on phones) before the demo is recorded; then rebuild and redeploy. C2 from 16:39. C4 on 12-31 after 17:00.
 
 ## Timeline (WAT, supersedes Calendar targets)
 Dec 30: plans, 1.5, connector proof, merge. Dec 31 18:00: cut gate (drive-thru and column dropped unless the lobby wedding is live and filing to Box). Jan 1 before 16:00: demo recorded, post drafted, repo checked. Jan 1 17:00: scheduled run marries the brunch couple. Jan 1 17:00-22:00: check evidence, repo public, post, submit. Deadline Jan 2 08:59.
