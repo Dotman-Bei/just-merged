@@ -1,0 +1,75 @@
+# Gate ledger: Just Merged, Hack-mas 2026
+
+Every step that needs the user: who does it, with which tools, and what happened. One file for the whole campaign. Opened 2026-12-30 by the gate concierge (`claude-opus-5-6`, effort `high`), preflight pass.
+
+**Rules.** A gate runs only after the user names it. A yes covers that gate and no other. No password, key or account name is written here, because this repo becomes public.
+
+**Tiers.** A: the agent can run all of it. B: the agent runs it, except for one step only the user can do. C: the user does it, and the agent prepares.
+
+**Tools granted.** Chrome (claude-in-chrome). The user signs in and types every password and key. No inbox and no wallet. The agent also uses this computer's shell, `gh` and, once installed, `flyctl`.
+
+## Checked on 2026-12-30, before any gate ran
+
+All of it was read-only, except for one temporary variable that was removed again.
+
+| What | Result | Evidence |
+|---|---|---|
+| Chrome answers in this session (tollgate row 5) | PASS | opened the Fly dashboard, already signed in |
+| Inbox, wallet (rows 7, 8) | N-A | not granted, and no gate needs them |
+| Settings survive between sessions (row 15) | PASS | wrote, read and deleted `TOLLGATE_PROBE` |
+| Fly account, card, spend alert (row C1) | PASS | Free Plan in good standing, a card on file, alert at $5, $0.00 so far |
+| Connectors (row C3) | PASS | Box, Deepgram and Google Gemini are connected; each says "No sprites with access" |
+| Sprites 2 | PASS | organization Settings: "Sprites 2 is on", and new Sprites use Sprites 2 |
+| Existing Sprites | none | the dashboard offers "Create your first Sprite" |
+| flyctl (row S5) | **missing** | neither `flyctl` nor the old `sprite` command is installed |
+| GitHub | PASS | `gh` is signed in as the repo's owner; the repo is private |
+
+No API key has to be stored on this computer. All three live in Fly's connectors.
+
+## Preflight gates
+
+| # | Gate | Tier | Tools | What the user does | Risk | Can run | Status |
+|---|---|---|---|---|---|---|---|
+| P1 | Install flyctl (`scaffold-proof:5` step 1) | A | PowerShell: `iwr https://fly.io/install.ps1 -useb \| iex` | nothing | Low. The script was read first: it downloads flyctl 0.5.44 from Fly's GitHub releases (`flyctl_0.5.44_Windows_x86_64.zip`, 55 MB), unpacks it into `.fly\bin` in the user's home folder and adds that folder to the user's PATH. No admin rights | **now** | pending |
+| P2 | Sign flyctl in (`scaffold-proof:5` step 1) | B | `flyctl auth login`, then `flyctl auth whoami` | signs in on the page that opens in the browser | Low. Leaves a sign-in token in `.fly` in the home folder, outside the repo | after P1 | pending |
+| P3 | Set the organization (`scaffold-proof:5` step 2) | A | `flyctl orgs list`, then a line in `.env` | nothing | None. See note 1 | name: after P2. File: after `scaffold-proof:1` | pending |
+| P4 | Check that Sprites 2 is on (`scaffold-proof:5` step 3) | A | Chrome, looking only | nothing | None | n/a | **done** 12-30: it was already on, nothing was changed |
+| P5 | Create the two Sprites (`scaffold-proof:5` step 4) | A | `npm run sprites` | nothing | Starts using the $5 monthly allowance. Limits of $3 and $1 are set on creation | after P3 and `scaffold-proof:3` | pending |
+| P6 | Give the Sprites their connectors (`scaffold-proof:5` steps 5 and 6) | B | Chrome on each connector's page, then `npm run sprites` | reviews each page and presses **Save**, three times | Medium: this decides who can reach Box. One label each: Box `registry`, Gemini `just-merged`, Deepgram `just-merged`. **Allow all sprites** off on all three | after P5 | pending |
+| P7 | Connector proof, the automatic checks (`scaffold-proof:6` step 1) | A | `npm run proof`, then `.env` | nothing | Low. Makes the chapel's test page public and leaves a small test folder in the Box demo account | after P6 and `scaffold-proof:4` | pending |
+| P8 | Proof check 6: the owner page asks for a sign-in (`scaffold-proof:6` step 2) | B | Chrome for the signed-in half | opens the same address in a private window | None | after P7 | pending |
+| P9 | Proof check 7: the view-only Box link (`scaffold-proof:6` step 3) | B | Chrome to read the settings, then `.env` | signs in to Box, turns on the link and sets it to view only, then opens it in a private window | Medium: everything in the `Just Merged` folder becomes readable by anyone with the link. Demo files only | after P7 | pending |
+
+If proof check 1, 3, 4, 5 or 6 fails, everything stops and the user decides. The same goes for check 2, which has a fallback: captions and tapping.
+
+## Closing gates
+
+Times are WAT.
+
+| # | Gate | Tier | Tools | What the user does | Risk | When | Status |
+|---|---|---|---|---|---|---|---|
+| C1 | First deploy, fill Box, record Dot's lines (`release:4`) | B | `npm run deploy`, `npm run job -- seed`, `npm run job -- rehearse`, `npm run live` | reads every line and listens to a few | Low. The chapel becomes public | after P9 and the build | pending |
+| C2 | Measure the cost (`release:5`) | A | Chrome (Usage page), `flyctl` | nothing | None. The two limits stay at $4 or less in total | 3 hours or more after C1 | pending |
+| C3 | Put the finished pages live (`release:6`) | B | `npm run deploy`, `npm run live` | tries it on a phone and a computer, with the microphone | Low | **by Thu Dec 31, 18:00** (cut gate) | pending |
+| C4 | Settle the gift swap couple (`release:7`) | B | Chrome, `npm run live -- settled` | signs in on the owner page, answers and pronounces | Low | Dec 31, after the 17:00 run | pending |
+| C5 | Drive-thru live (`drive-thru:4`), if not cut | B | `npm run deploy`, `npm run live` | tries it by voice | Low | before Jan 1, 16:00; from 09:00 that day the chapel only | pending |
+| C6 | Wedding column live (`wedding-column:2`), if not cut | A | `npm run deploy`, `npm run live` | nothing | Low, but it redeploys the registry | before Jan 1, 09:00 | pending |
+| C7 | Demo and post draft (`release:9`) | B | the demo-studio seat records; the agent drafts | approves the video, the post and the form text | None. Nothing is published | before Jan 1, 16:00 | pending |
+| C8 | Check the scheduled run (`release:10`) | A | Chrome, `npm run live -- scheduled` | nothing | None. Never start this run by hand | Jan 1, from 17:10 | pending |
+| C9 | Make the repo public (`release:11`) | A, with its own yes | secret scan, `git push`, `gh repo edit` | answers the question in the plan | **Can't be fully undone.** The code, `docs/` and the history become visible | Jan 1, after C8 | pending |
+| C10 | Publish the post (`release:12`) | B, with its own yes | Chrome, or the user posts by hand | signs in to the network and says yes to the final text | **Public**, from the user's own account | after C9 | pending |
+| C11 | Fill in the form (`release:13` step 2) | B | Chrome | types their own name and email address | None until it is submitted | after C10 | pending |
+| C12 | Submit the form (`release:13` step 2) | C | none | presses **Submit** | Final | Jan 1, before 22:00. Deadline Jan 2, 08:59 | pending |
+
+## Notes
+
+1. **`.env` waits for `scaffold-proof:1`.** That task creates `.env.example`, which `.env` is copied from, and the `.gitignore` that keeps `.env` out of git. Until then git would offer to commit the file. The organization's name is looked up now and the file is written once that task is in. If `flyctl orgs list` and the dashboard show different short names, use the one in the dashboard's own `fly sprites create -o` command.
+2. **Restart VS Code after P1.** Programs that are already open keep the old PATH, and so do their terminals. The deploy scripts start `flyctl` by name, so the session that runs them must start after the restart.
+3. **Which account posts?** C10 needs one on X, Bluesky, LinkedIn or Reddit. The user has not named it yet. It is needed by C7, on Jan 1 before 16:00.
+4. **Before C9:** the runsheet names the Fly organization, which contains the user's name. The user already decided on 12-30 that the email address in the commit history stays.
+
+## Log
+
+| When (WAT) | Gate | What happened |
+|---|---|---|
+| 2026-12-30 11:55 | P4 | Looked at the organization's Settings in Chrome. Sprites 2 was already on. Nothing was clicked except navigation |
