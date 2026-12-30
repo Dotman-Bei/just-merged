@@ -1587,6 +1587,55 @@
       "status": "pending"
     },
     {
+      "id": "frontend-ui:8",
+      "subsystem": "frontend-ui",
+      "title": "Fit an objection in one window",
+      "plan": "docs/superpowers/plans/2026-12-30-frontend-ui.md",
+      "depends_on": [
+        "scaffold-proof:3",
+        "shared:3",
+        "release:2",
+        "frontend-ui:2",
+        "frontend-ui:3",
+        "frontend-ui:4"
+      ],
+      "effort": "low",
+      "model_tier": "standard",
+      "files": {
+        "create": [
+          "scripts/fits.ts"
+        ],
+        "modify": [
+          "apps/web/src/ui/ceremony.css",
+          "package.json",
+          "package-lock.json"
+        ],
+        "test": []
+      },
+      "provides": [
+        "scripts/fits: const CHAPEL = \"http://localhost:5180\"",
+        "scripts/fits: const OWNER = \"http://localhost:5190\"",
+        "scripts/fits: const SIZES: { readonly desktop: { readonly width: 1440; readonly height: 900 }; readonly mobile: { readonly width: 360; readonly height: 740 } }",
+        "scripts/fits: inChrome(work: (browser: Browser) => Promise<void>): Promise<void>",
+        "scripts/fits: tooLow(page: Page): Promise<string[]>",
+        "scripts/fits: const tooWide: (page: Page) => Promise<number>",
+        "scripts/fits: type Size = \"desktop\" | \"mobile\""
+      ],
+      "requires": [
+        "@jm/shared/ceremony: interface CeremonyView extends Ceremony { script: DotScript }",
+        "@jm/shared/check: const MAX_LINE = 240",
+        "scripts/fly: const isMain: (url: string) => boolean"
+      ],
+      "gate": {
+        "run": "npm run fits",
+        "expect": "FITS: PASS"
+      },
+      "commit": "fix(web): fit an objection in one window",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
       "id": "frontend-ui:5",
       "subsystem": "frontend-ui",
       "title": "Look at every page",
@@ -1596,7 +1645,8 @@
         "frontend-data:1",
         "release:2",
         "frontend-ui:3",
-        "frontend-ui:4"
+        "frontend-ui:4",
+        "frontend-ui:8"
       ],
       "effort": "medium",
       "model_tier": "top",
@@ -1635,14 +1685,20 @@
           "docs/design/build/owner-wedding-mobile.png"
         ],
         "modify": [
-          "package.json",
-          "package-lock.json"
+          "package.json"
         ],
         "test": []
       },
       "provides": [],
       "requires": [
-        "apps/web/src/data/notices: const RECORDING_NOTICE = \"Your recording goes to Deepgram to be turned into text. We don't keep it. You can tap instead.\""
+        "apps/web/src/data/notices: const RECORDING_NOTICE = \"Your recording goes to Deepgram to be turned into text. We don't keep it. You can tap instead.\"",
+        "scripts/fits: const CHAPEL = \"http://localhost:5180\"",
+        "scripts/fits: const OWNER = \"http://localhost:5190\"",
+        "scripts/fits: const SIZES: { readonly desktop: { readonly width: 1440; readonly height: 900 }; readonly mobile: { readonly width: 360; readonly height: 740 } }",
+        "scripts/fits: inChrome(work: (browser: Browser) => Promise<void>): Promise<void>",
+        "scripts/fits: tooLow(page: Page): Promise<string[]>",
+        "scripts/fits: const tooWide: (page: Page) => Promise<number>",
+        "scripts/fits: type Size = \"desktop\" | \"mobile\""
       ],
       "gate": {
         "run": "npm run shots",

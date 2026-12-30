@@ -2,10 +2,10 @@
 
 **Goal:** Give the chapel its look: every page in the Frontend contract, on a phone and on a computer.
 **Architecture:** One stylesheet of tokens and parts, and one ceremony component shared by the lobby, the owner and the drive-thru. Pages only fetch, choose words and arrange parts. All data, state, recording and sound come from the `frontend-data` plan.
-**Tech Stack:** React 19.3.1, React Router 8.5.5, Vite 8.4.6, TypeScript 7.1.2, Vitest 5.1.2, happy-dom 21.0.4, @testing-library/react 16.3.3, playwright-core 1.66.1 (Task 5 only)
+**Tech Stack:** React 19.3.1, React Router 8.5.5, Vite 8.4.6, TypeScript 7.1.2, Vitest 5.1.2, happy-dom 21.0.4, @testing-library/react 16.3.3, playwright-core 1.66.1 (Tasks 5, 7 and 8 only)
 **Source spec:** docs/superpowers/specs/2026-12-30-just-merged-design.md
 
-> **Cut gate: Thursday, December 31, 18:00 WAT.** Tasks 1 to 5 are the lobby wedding, the registry and the owner’s pages, and `release:6` waits for them. Tasks 6 and 7 belong to the drive-thru: cut them with that plan.
+> **Cut gate: Thursday, December 31, 18:00 WAT.** Tasks 1 to 5 and 8 are the lobby wedding, the registry and the owner’s pages, and `release:6` waits for them. Tasks 6 and 7 belong to the drive-thru: cut them with that plan.
 
 Notes for whoever runs this plan:
 
@@ -13,7 +13,8 @@ Notes for whoever runs this plan:
 - No page task is needed for the wedding column. The registry page already shows an announcement when there is one, and leaves no gap when there isn’t.
 - `drive-thru:4` waits for Task 7, because without Task 6 there is no window to put live.
 - In the pretend chapel, hold-to-speak always hears "the newer one", which settles nothing. Task 5 answers in its place, to show what a settled answer looks like.
-- To see the pages by hand, run `npm run local` and open <http://localhost:5180> and <http://localhost:5190>. Stop it before running a task’s `npm run shots`.
+- To see the pages by hand, run `npm run local` and open <http://localhost:5180> and <http://localhost:5190>. Stop it before running `npm run fits` or `npm run shots`.
+- Task 8 was added after Tasks 1 to 4 were built, and Task 5 waits for it. That is why it sits before Task 5 and changes the stylesheet from Task 2.
 
 `Task N` means a task in this file. `Task merge:4` means Task 4 of the `merge` plan, by its manifest ID. All code below has been run: each task was built in order on top of the plans it needs, and its gate failed before the change and passed after it.
 
@@ -2599,6 +2600,317 @@ The orchestrator re-runs the gate, checks that only the files listed above chang
 Message: `feat(web): open the back office`
 
 
+### Task 8: Fit an objection in one window
+
+**Files:**
+- Create: `scripts/fits.ts`
+- Modify: `apps/web/src/ui/ceremony.css`
+- Modify: `package.json`
+- Modify: `package-lock.json`
+
+**Depends on:** Task scaffold-proof:3, Task shared:3, Task release:2, Task 2, Task 3, Task 4
+**Effort:** low
+**Model tier:** standard
+**Provides:** `scripts/fits: const CHAPEL = "http://localhost:5180"`, `scripts/fits: const OWNER = "http://localhost:5190"`, `scripts/fits: const SIZES: { readonly desktop: { readonly width: 1440; readonly height: 900 }; readonly mobile: { readonly width: 360; readonly height: 740 } }`, `scripts/fits: inChrome(work: (browser: Browser) => Promise<void>): Promise<void>`, `scripts/fits: tooLow(page: Page): Promise<string[]>`, `scripts/fits: const tooWide: (page: Page) => Promise<number>`, `scripts/fits: type Size = "desktop" | "mobile"`
+**Requires:** `@jm/shared/ceremony: interface CeremonyView extends Ceremony { script: DotScript }`, `@jm/shared/check: const MAX_LINE = 240`, `scripts/fly: const isMain: (url: string) => boolean`
+
+Visual source: docs/design/frontend-reference.md. Build to it exactly; do not restyle.
+
+The reference wants all of an objection inside 1440 by 900. Hold-to-speak, its notice and the next button ended below that. “Listening” also sat off the middle of its starburst, and the “%” touched its number.
+
+`npm run fits` measures all three in Chrome against the pretend chapel from `release:2`. It goes through every couple there that has an objection, wide and narrow, with Dot’s stock lines and with lines of 110, 111, 200 and 240 characters, which is the most the code allows. It needs Google Chrome on this computer, and ports 5180 and 5190 free. It takes about 35 seconds.
+
+From earlier tasks, exactly as they are:
+
+```ts
+// @jm/shared/ceremony
+interface CeremonyView extends Ceremony { script: DotScript }
+// @jm/shared/check
+const MAX_LINE = 240
+// scripts/fly
+const isMain: (url: string) => boolean
+```
+
+- [ ] **Step 1: Change `package.json`**
+
+In `package.json`:
+
+Replace
+
+```json
+    "local": "tsx scripts/local.ts",
+```
+
+with
+
+```json
+    "local": "tsx scripts/local.ts",
+    "fits": "tsx scripts/fits.ts",
+```
+
+Replace
+
+```json
+    "happy-dom": "21.0.4",
+```
+
+with
+
+```json
+    "happy-dom": "21.0.4",
+    "playwright-core": "1.66.1",
+```
+
+Then install, which also updates `package-lock.json`:
+
+```
+npm install
+```
+
+- [ ] **Step 2: Write `scripts/fits.ts`**
+
+```ts
+import { spawn } from "node:child_process";
+import { setTimeout as sleep } from "node:timers/promises";
+import type { CeremonyView } from "@jm/shared/ceremony";
+import { MAX_LINE } from "@jm/shared/check";
+import { chromium, type Browser, type Page } from "playwright-core";
+import { isMain } from "./fly.ts";
+
+export const CHAPEL = "http://localhost:5180";
+export const OWNER = "http://localhost:5190";
+export const SIZES = { desktop: { width: 1440, height: 900 }, mobile: { width: 360, height: 740 } } as const;
+export type Size = keyof typeof SIZES;
+
+/** What the reference wants in the first 900 pixels of an objection. */
+const MUST_FIT = {
+  "Dot's line": ".stage .quote",
+  "the older answer": ".choice-older",
+  "the newer answer": ".choice-newer",
+  "hold-to-speak": ".speak-button",
+  "the recording notice": ".speak-notice",
+  "the next button": ".answer > .wavy",
+};
+
+/** How far down the page each part of an objection ends, however far the page is scrolled. */
+const bottoms = (page: Page): Promise<[string, number][]> =>
+  page.evaluate(
+    (parts) =>
+      Object.entries(parts).map(([part, selector]): [string, number] => [
+        part,
+        Math.ceil((document.querySelector(selector)?.getBoundingClientRect().bottom ?? Infinity) + scrollY),
+      ]),
+    MUST_FIT,
+  );
+
+/** The parts of an objection that end below the window at 1440 by 900. */
+export async function tooLow(page: Page): Promise<string[]> {
+  const { height } = SIZES.desktop;
+  return (await bottoms(page)).filter(([, end]) => end > height).map(([part, end]) => `${part} ends at ${end}px, below ${height}px`);
+}
+
+export const tooWide = (page: Page): Promise<number> => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+
+const answers = (url: string): Promise<boolean> => fetch(url).then((r) => r.ok, () => false);
+
+/** Starts the pretend chapel from "npm run local" and Chrome, and stops both afterwards. */
+export async function inChrome(work: (browser: Browser) => Promise<void>): Promise<void> {
+  if (await answers(CHAPEL)) throw new Error("something is already running on port 5180. Stop npm run local first.");
+  const server = spawn(process.execPath, ["--import", "tsx", "scripts/local.ts"], { stdio: ["ignore", "ignore", "inherit"] });
+  try {
+    for (let i = 0; !((await answers(CHAPEL)) && (await answers(OWNER))); i += 1) {
+      if (i > 240 || server.exitCode !== null) throw new Error("npm run local didn't start");
+      await sleep(250);
+    }
+    // Chrome itself, so there is no browser to download.
+    const browser = await chromium.launch({ channel: "chrome", args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] });
+    await work(browser).finally(() => browser.close());
+  } finally {
+    server.kill();
+  }
+}
+
+/** Dot's stock line, the last length in her big type, the first in her smaller type, the most Gemini is asked for, and the most the code lets through. */
+const LENGTHS = [0, 110, 111, MAX_LINE - 40, MAX_LINE];
+const GOSSIP =
+  " Honey, one of them was up past midnight changing that, and the whole folder has talked about nothing else since." +
+  " Somebody has to choose, and the punch bowl can't, so it had better be you there in the front row.";
+const spoken = (line: string, length: number): string => (length <= line.length ? line : (line + GOSSIP).slice(0, length - 1).trimEnd().padEnd(length, "!"));
+
+/** The fewest pixels between the ink of the last digit and the ink of the "%", looking along every row. */
+const percentGap = (page: Page): Promise<number> =>
+  page.locator(".blood-number").evaluate((number) => {
+    const digits = number.firstChild as Text;
+    const sign = number.querySelector("small") as HTMLElement;
+    const place = document.createRange();
+    place.selectNode(digits);
+    const left = place.getBoundingClientRect().left;
+    const width = 1_200;
+    const height = 500;
+    const [before, after] = [
+      { of: number, text: digits.data, x: 0 },
+      { of: sign, text: "%", x: sign.getBoundingClientRect().left - left },
+    ].map(({ of, text, x }) => {
+      const pen = Object.assign(document.createElement("canvas"), { width, height }).getContext("2d") as CanvasRenderingContext2D;
+      const { font, letterSpacing } = getComputedStyle(of);
+      Object.assign(pen, { font, letterSpacing });
+      pen.fillText(text, 20 + x, 400);
+      const { data } = pen.getImageData(0, 0, width, height);
+      return Array.from({ length: height }, (_, y) => Array.from({ length: width }, (_, i) => (data[(y * width + i) * 4 + 3] ?? 0) > 127));
+    }) as [boolean[][], boolean[][]];
+    return Math.min(...before.map((row, y) => (row.includes(true) && after[y]?.includes(true) ? after[y].indexOf(true) - row.lastIndexOf(true) - 1 : Infinity)));
+  });
+
+/** How far the words on the starburst sit from its middle, and how much of its width they take. */
+const wordsOnBurst = (page: Page): Promise<{ off: number; share: number }> =>
+  page.locator(".speak-button").evaluate((button) => {
+    const place = document.createRange();
+    place.selectNodeContents(button.querySelector("span") as HTMLElement);
+    const words = place.getBoundingClientRect();
+    const burst = button.getBoundingClientRect();
+    return { off: Math.round(Math.abs(words.x + words.width / 2 - burst.x - burst.width / 2)), share: words.width / burst.width };
+  });
+
+/** One wedding up to its last objection, with Dot's lines made `length` characters long. */
+async function attend(browser: Browser, size: Size, url: string, length: number, ends: Map<string, number>, problems: string[]): Promise<void> {
+  const context = await browser.newContext({ viewport: SIZES[size], reducedMotion: "reduce" });
+  const page = await context.newPage();
+  page.setDefaultTimeout(15_000);
+  const lines = length === 0 ? "stock lines" : `${length} characters`;
+  const wrong = (what: string): number => problems.push(`${size}, ${new URL(url).pathname}, ${lines}: ${what}`);
+  const press = (name: string | RegExp): Promise<void> => page.getByRole("button", { name }).first().click();
+  const look = async (when: string): Promise<void> => {
+    const extra = await tooWide(page);
+    if (extra > 0) wrong(`${when} scrolls sideways by ${extra}px`);
+    if (size === "mobile" || !when.startsWith("objection")) return;
+    for (const low of await tooLow(page)) wrong(`${when}: ${low}`);
+    for (const [part, end] of await bottoms(page)) ends.set(`${lines}: ${part}`, Math.max(end, ends.get(`${lines}: ${part}`) ?? 0));
+  };
+  await context.route(/\/api\/(couples|waiting)\/[^/]+$/, async (route) => {
+    const response = await route.fetch();
+    const view = (await response.json()) as CeremonyView;
+    for (const [slot, line] of Object.entries(view.script.lines)) if (/^(objection|reply)-/.test(slot)) line.text = spoken(line.text, length);
+    await route.fulfill({ response, json: view });
+  });
+  try {
+    await page.goto(url, { waitUntil: "networkidle" });
+    await press("Start the ceremony");
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    await look("the blood test");
+    const gap = await percentGap(page);
+    if (length === 0 && gap < 2) wrong(`the % is ${gap}px from its number`);
+    await press("On to the vows");
+    await press("Any objections?");
+    await page.getByRole("button", { name: "Hold to speak" }).hover();
+    await page.mouse.down();
+    await page.getByText("Listening", { exact: true }).waitFor();
+    const { off, share } = await wordsOnBurst(page);
+    if (length === 0 && (off > 1 || share > 0.72)) wrong(`“Listening” is ${off}px off centre and takes ${Math.round(share * 100)}% of the starburst`);
+    await look("objection 1, listening");
+    await page.mouse.up();
+    await page.getByText(/^Heard/).waitFor();
+    for (let i = 1, more = true; more; i += 1) {
+      await look(`objection ${i}`);
+      await press(/^The newer file says/);
+      await page.mouse.move(0, 0);
+      await look(`objection ${i}, answered`);
+      more = await page.getByRole("button", { name: "Next objection" }).isVisible();
+      await press(/^Next objection|^That settles it/);
+    }
+  } catch (error) {
+    wrong(error instanceof Error ? error.message : String(error));
+  } finally {
+    await context.close();
+  }
+}
+
+if (isMain(import.meta.url)) {
+  const problems: string[] = [];
+  const ends = new Map<string, number>();
+  await inChrome(async (browser) => {
+    const { waiting } = (await (await fetch(`${OWNER}/api/waiting`)).json()) as { waiting: { id: string }[] };
+    const urls = [`${CHAPEL}/wedding/potluck`, `${CHAPEL}/wedding/cabin`, ...waiting.map(({ id }) => `${OWNER}/wedding/${id}`)];
+    for (const length of LENGTHS) {
+      await Promise.all((Object.keys(SIZES) as Size[]).flatMap((size) => urls.map((url) => attend(browser, size, url, length, ends, problems))));
+    }
+  });
+  for (const [part, end] of ends) console.log(`${part} ends at ${end}px`);
+  for (const problem of problems) console.error(problem);
+  console.log(problems.length === 0 ? "FITS: PASS" : `FITS: FAIL (${problems.length})`);
+  process.exitCode = problems.length === 0 ? 0 : 1;
+}
+```
+
+- [ ] **Step 3: Run to confirm it fails**
+
+Run: `npm run fits`
+Expected: FAIL — it lists what is too low, off centre or touching, such as “hold-to-speak ends at 1087px, below 900px”, and ends with “FITS: FAIL”
+
+- [ ] **Step 4: Change `apps/web/src/ui/ceremony.css`**
+
+In `apps/web/src/ui/ceremony.css`:
+
+Replace
+
+```css
+.blood-number small { font-size: 0.42em; }
+```
+
+with
+
+```css
+.blood-number small { margin-left: 0.07em; font-size: 0.42em; }
+```
+
+Replace
+
+```css
+.speak-button span { position: relative; width: 58%;
+```
+
+with
+
+```css
+.speak-button span { position: relative; width: 74%;
+```
+
+Replace
+
+```css
+@keyframes spin { to { transform: rotate(360deg); } }
+```
+
+with
+
+```css
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Only an objection has an .answer row, and all of it fits in a 1440 by 900 window. "npm run fits" measures it. */
+@media (min-width: 761px) {
+  .ceremony:has(.answer) .stage { gap: 10px; min-height: clamp(200px, 17.5vw, 252px); padding-block: 20px; }
+  .ceremony:has(.answer) .dot-says { gap: 10px; }
+  .ceremony:has(.answer) .quote { font-size: clamp(27px, 3.5vw, 51px); }
+  .ceremony:has(.answer) .quote-long { font-size: clamp(27px, 2.5vw, 36px); }
+  .ceremony:has(.answer) .booth { padding-block: 20px 28px; }
+  .ceremony:has(.answer) :is(.choice-older, .choice-newer) { gap: 8px; min-height: 0; padding-block: 22px; }
+  .ceremony:has(.answer) .choice-text { font-size: clamp(26px, 3.1vw, 45px); }
+  .answer { margin-top: 16px; padding-top: 16px; }
+  .speak-button { width: clamp(148px, 12.2vw, 176px); }
+  .speak-button span { font-size: clamp(20px, 1.8vw, 26px); }
+}
+```
+
+- [ ] **Step 5: Run to confirm it passes**
+
+Run: `npm run fits`
+Expected: FITS: PASS
+
+- [ ] **Step 6: Commit (kernel-performed — no agent runs this)**
+
+The orchestrator re-runs the gate, checks that only the files listed above changed, and commits them with this message.
+Message: `fix(web): fit an objection in one window`
+
+
 ### Task 5: Look at every page
 
 **Files:**
@@ -2634,22 +2946,29 @@ Message: `feat(web): open the back office`
 - Create: `docs/design/build/owner-wedding-desktop.png`
 - Create: `docs/design/build/owner-wedding-mobile.png`
 - Modify: `package.json`
-- Modify: `package-lock.json`
 
-**Depends on:** Task scaffold-proof:1, Task frontend-data:1, Task release:2, Task 3, Task 4
+**Depends on:** Task scaffold-proof:1, Task frontend-data:1, Task release:2, Task 3, Task 4, Task 8
 **Effort:** medium
 **Model tier:** top
-**Requires:** `apps/web/src/data/notices: const RECORDING_NOTICE = "Your recording goes to Deepgram to be turned into text. We don't keep it. You can tap instead."`
+**Requires:** `apps/web/src/data/notices: const RECORDING_NOTICE = "Your recording goes to Deepgram to be turned into text. We don't keep it. You can tap instead."`, `scripts/fits: const CHAPEL = "http://localhost:5180"`, `scripts/fits: const OWNER = "http://localhost:5190"`, `scripts/fits: const SIZES: { readonly desktop: { readonly width: 1440; readonly height: 900 }; readonly mobile: { readonly width: 360; readonly height: 740 } }`, `scripts/fits: inChrome(work: (browser: Browser) => Promise<void>): Promise<void>`, `scripts/fits: tooLow(page: Page): Promise<string[]>`, `scripts/fits: const tooWide: (page: Page) => Promise<number>`, `scripts/fits: type Size = "desktop" | "mobile"`
 
 Visual source: docs/design/frontend-reference.md. Build to it exactly; do not restyle.
 
-Walks every page in Chrome against the pretend chapel from `release:2`, at 1440 and 360 pixels wide. It fails on a page error, on sideways scrolling, and when the recording notice is missing. It needs Google Chrome on this computer, and ports 5180 and 5190 free. It takes about 20 seconds.
+Walks every page in Chrome against the pretend chapel from `release:2`, at 1440 and 360 pixels wide. It fails on a page error, on sideways scrolling, when the recording notice is missing, and when any part of an objection ends below a 1440 by 900 window. It needs Google Chrome on this computer, and ports 5180 and 5190 free. It takes about 20 seconds.
 
 From earlier tasks, exactly as they are:
 
 ```ts
 // apps/web/src/data/notices
 const RECORDING_NOTICE = "Your recording goes to Deepgram to be turned into text. We don't keep it. You can tap instead."
+// scripts/fits
+const CHAPEL = "http://localhost:5180"
+const OWNER = "http://localhost:5190"
+const SIZES: { readonly desktop: { readonly width: 1440; readonly height: 900 }; readonly mobile: { readonly width: 360; readonly height: 740 } }
+inChrome(work: (browser: Browser) => Promise<void>): Promise<void>
+tooLow(page: Page): Promise<string[]>
+const tooWide: (page: Page) => Promise<number>
+type Size = "desktop" | "mobile"
 ```
 
 - [ ] **Step 1: Run to confirm it fails**
@@ -2660,24 +2979,20 @@ Expected: FAIL — Missing script: "shots"
 - [ ] **Step 2: Write `scripts/shots.ts`**
 
 ```ts
-import { spawn } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { setTimeout as sleep } from "node:timers/promises";
-import { chromium, type Browser, type Page } from "playwright-core";
+import type { Browser, Page } from "playwright-core";
 import { RECORDING_NOTICE } from "../apps/web/src/data/notices.ts";
+import { CHAPEL, inChrome, OWNER, type Size, SIZES, tooLow, tooWide } from "./fits.ts";
 
-const CHAPEL = "http://localhost:5180";
-const OWNER = "http://localhost:5190";
 const INTO = "docs/design/build";
-const SIZES = { desktop: { width: 1440, height: 900 }, mobile: { width: 360, height: 740 } } as const;
-type Size = keyof typeof SIZES;
 
 interface Visit {
   page: Page;
   go(url: string): Promise<void>;
   press(name: string | RegExp): Promise<void>;
-  /** Takes the picture, and notes any sideways scrolling. */
-  shot(name: string): Promise<void>;
+  /** Takes the picture, and notes any sideways scrolling and any objection that doesn't fit the window. */
+  shot(name: string, holding?: "holding"): Promise<void>;
 }
 type Walk = (visit: Visit) => Promise<void>;
 
@@ -2703,7 +3018,7 @@ const wedding: Walk = async ({ page, go, press, shot }) => {
   await page.mouse.down();
   await page.getByText("Listening", { exact: true }).waitFor();
   await sleep(400);
-  await shot("wedding-listening");
+  await shot("wedding-listening", "holding");
   await page.mouse.up();
   await page.getByText(/^Heard/).waitFor();
   await shot("wedding-heard");
@@ -2757,11 +3072,16 @@ async function take(browser: Browser, size: Size, walk: Walk, problems: string[]
         await page.goto(url, { waitUntil: "networkidle" });
       },
       press: (name) => page.getByRole("button", { name }).first().click(),
-      shot: async (name) => {
+      shot: async (name, holding) => {
+        // A mouse left over a card tilts it, so it moves to the corner, unless it is holding the button down.
+        if (!holding) await page.mouse.move(0, 0);
         await page.evaluate(() => document.fonts.ready.then(() => undefined));
         await sleep(200);
-        const extra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+        const extra = await tooWide(page);
         if (extra > 0) problems.push(`${size}: ${name} scrolls sideways by ${extra}px`);
+        if (size === "desktop" && (await page.locator(".speak-button").isVisible())) {
+          for (const low of await tooLow(page)) problems.push(`${size}: ${name}: ${low}`);
+        }
         await page.screenshot({ path: `${INTO}/${name}-${size}.png`, fullPage: true });
       },
     });
@@ -2772,26 +3092,13 @@ async function take(browser: Browser, size: Size, walk: Walk, problems: string[]
   }
 }
 
-const answers = (url: string): Promise<boolean> => fetch(url).then((r) => r.ok, () => false);
-
 const walks = WALKS[process.argv[2] ?? "core"];
 if (!walks) throw new Error(`choose one of: ${Object.keys(WALKS).join(", ")}`);
-if (await answers(CHAPEL)) throw new Error("something is already running on port 5180. Stop npm run local first.");
 mkdirSync(INTO, { recursive: true });
-const server = spawn(process.execPath, ["--import", "tsx", "scripts/local.ts"], { stdio: ["ignore", "ignore", "inherit"] });
 const problems: string[] = [];
-try {
-  for (let i = 0; !((await answers(CHAPEL)) && (await answers(OWNER))); i += 1) {
-    if (i > 240 || server.exitCode !== null) throw new Error("npm run local didn't start");
-    await sleep(250);
-  }
-  // Chrome itself, so there is no browser to download.
-  const browser = await chromium.launch({ channel: "chrome", args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] });
+await inChrome(async (browser) => {
   await Promise.all((Object.keys(SIZES) as Size[]).flatMap((size) => walks.map((walk) => take(browser, size, walk, problems))));
-  await browser.close();
-} finally {
-  server.kill();
-}
+});
 for (const problem of problems) console.error(problem);
 console.log(problems.length === 0 ? "SHOTS: PASS" : `SHOTS: FAIL (${problems.length})`);
 process.exitCode = problems.length === 0 ? 0 : 1;
@@ -2804,33 +3111,14 @@ In `package.json`:
 Replace
 
 ```json
-    "local": "tsx scripts/local.ts",
+    "fits": "tsx scripts/fits.ts",
 ```
 
 with
 
 ```json
-    "local": "tsx scripts/local.ts",
+    "fits": "tsx scripts/fits.ts",
     "shots": "tsx scripts/shots.ts",
-```
-
-Replace
-
-```json
-    "happy-dom": "21.0.4",
-```
-
-with
-
-```json
-    "happy-dom": "21.0.4",
-    "playwright-core": "1.66.1",
-```
-
-Then install, which also updates `package-lock.json`:
-
-```
-npm install
 ```
 
 - [ ] **Step 4: Take the pictures**
@@ -2874,7 +3162,7 @@ Message: `test(web): photograph every page`
 
 Visual source: docs/design/frontend-reference.md. Build to it exactly; do not restyle.
 
-**Cut this and Task 7 if the drive-thru plan is cut.** Nothing in Tasks 1 to 5 refers to them. Adds the page, its route and its two links.
+**Cut this and Task 7 if the drive-thru plan is cut.** Nothing in Tasks 1 to 5 or Task 8 refers to them. Adds the page, its route and its two links.
 
 From earlier tasks, exactly as they are:
 
