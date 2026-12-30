@@ -45,6 +45,8 @@ One row per dispatch. The orchestrator re-runs every gate itself, compares each 
 | release:6 | human gate | - | - | - | passed: gate C3, before the cut gate, so the drive-thru and the wedding column go ahead | 165b569 |
 | wedding-column:1 | top | opus | claude-opus-5-6 | medium, medium | first try, matches the plan (note 15) | 6ddab29 |
 | drive-thru:1 | top | opus | claude-opus-5-6 | high, high | first try, matches the plan (note 16) | dd18968 |
+| drive-thru:3 | standard | sonnet | claude-sonnet-5-6 | low, high | first try, matches the plan | 0cd7dcc |
+| drive-thru:2 | top | opus | claude-opus-5-6 | medium, medium | first try, matches the plan | e63a65b |
 
 ## Notes
 
@@ -64,3 +66,4 @@ One row per dispatch. The orchestrator re-runs every gate itself, compares each 
 14. The cabin couple was recorded again after the live check ran. Before the commit, the orchestrator compared all 26 lines and recordings on the public site with the files in `rehearsal/`: every one is identical, and every line passes `checkLine`. Nothing was filed.
 15. Writing an announcement can delay other weddings by about 35 seconds when Gemini is down, but it can't stop or change one: it starts only after both documents are in Box and the couple is saved as filed. Keep registry deploys well clear of 08:00 Pacific (17:00 WAT), because a deploy restarts it.
 16. Some of a visitor's pasted text also reaches Deepgram: Dot's spoken lines can quote it, and the words that differ are sent as hints. The planned notice named only Google's Gemini, so the architect was asked to correct it before the drive-thru page is built.
+17. The architect corrected the notice from note 16 in a new task, `drive-thru:5` (361e21c), along with the README lines from note 11. The page now also stops an over-long paste itself, because the server only says "unavailable" above 100,000 bytes.
