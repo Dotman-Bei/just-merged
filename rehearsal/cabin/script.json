@@ -1,0 +1,42 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "voice": "aura-2-janus-en",
+  "writtenAt": "2026-12-30T12:48:25.315Z",
+  "lines": {
+    "blood-test": {
+      "text": "Well, these two look fifty-four percent identical, which is just enough family resemblance to make things interesting in this chapel.",
+      "stock": false,
+      "audio": true
+    },
+    "vows": {
+      "text": "Cabin plan brought the map and towels, while Cabin plan edited snuck out to stack firewood behind the shed.",
+      "stock": false,
+      "audio": true
+    },
+    "objection-1": {
+      "text": "If anyone has a reason these codes shouldn't unite, speak now! The older file says Door code: 4471 and the newer says Door code: 4417.",
+      "stock": false,
+      "audio": true
+    },
+    "reply-1-older": {
+      "text": "Cabin plan walked down the aisle holding onto 4471 like a proud old relative!",
+      "stock": false,
+      "audio": true
+    },
+    "reply-1-newer": {
+      "text": "Going for the revised numbers, keeping the neighbors guessing.",
+      "stock": false,
+      "audio": true
+    },
+    "reply-1-both": {
+      "text": "Keeping both codes in the family, how cozy.",
+      "stock": false,
+      "audio": true
+    },
+    "pronounced": {
+      "text": "I now pronounce you one blended document.",
+      "stock": false,
+      "audio": true
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "voice": "aura-2-janus-en",
+  "writtenAt": "2026-12-30T12:41:07.555Z",
+  "lines": {
+    "blood-test": {
+      "text": "Well honey, the blood test is back and Carpool and Copy of Carpool are one hundred percent identical.",
+      "stock": false,
+      "audio": true
+    },
+    "refusal": {
+      "text": "I cannot marry you two because you are already the exact same file, so go on home now.",
+      "stock": false,
+      "audio": true
+    }
+  }
+}

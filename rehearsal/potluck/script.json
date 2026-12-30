@@ -1,0 +1,82 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "voice": "aura-2-janus-en",
+  "writtenAt": "2026-12-30T12:40:36.847Z",
+  "lines": {
+    "blood-test": {
+      "text": "Well, these two files are 57 percent identical, which is closer than most cousins in this town.",
+      "stock": false,
+      "audio": true
+    },
+    "vows": {
+      "text": "Potluck FINAL brought a nut allergy to the family, while Potluck FINAL (1) brought Lena with a lemon pie and an ugly sweater.",
+      "stock": false,
+      "audio": true
+    },
+    "objection-1": {
+      "text": "Speak now and choose your time. Potluck FINAL says Dinner is at 6:00 pm, and Potluck FINAL (1) says Dinner is at 7:30 pm.",
+      "stock": false,
+      "audio": true
+    },
+    "reply-1-older": {
+      "text": "Early to dinner, early to bed in this chapel.",
+      "stock": false,
+      "audio": true
+    },
+    "reply-1-newer": {
+      "text": "Sleeping in and showing up late, I love your style.",
+      "stock": false,
+      "audio": true
+    },
+    "reply-1-both": {
+      "text": "Two dinners mean twice the leftovers for the chapel fridge.",
+      "stock": false,
+      "audio": true
+    },
+    "objection-2": {
+      "text": "Now pick your crowd size. Potluck FINAL says Headcount: 12, but Potluck FINAL (1) says Headcount: 14.",
+      "stock": false,
+      "audio": true
+    },
+    "reply-2-older": {
+      "text": "Keeping it cozy with just a dozen.",
+      "stock": false,
+      "audio": true
+    },
+    "reply-2-newer": {
+      "text": "Adding two more chairs to the family table.",
+      "stock": false,
+      "audio": true
+    },
+    "reply-2-both": {
+      "text": "A dozen plus two makes room for everyone.",
+      "stock": false,
+      "audio": true
+    },
+    "objection-3": {
+      "text": "Who is carving? Potluck FINAL says Dana brings the ham, and Potluck FINAL (1) says Marcus brings the ham.",
+      "stock": false,
+      "audio": true
+    },
+    "reply-3-older": {
+      "text": "Dana is carving tonight.",
+      "stock": false,
+      "audio": true
+    },
+    "reply-3-newer": {
+      "text": "Marcus is carving for the family.",
+      "stock": false,
+      "audio": true
+    },
+    "reply-3-both": {
+      "text": "Two hams mean nobody leaves hungry.",
+      "stock": false,
+      "audio": true
+    },
+    "pronounced": {
+      "text": "I now pronounce Potluck FINAL and Potluck FINAL (1) as one united document.",
+      "stock": false,
+      "audio": true
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "voice": "aura-2-janus-en",
+  "writtenAt": "2026-12-30T12:41:22.771Z",
+  "lines": {
+    "blood-test": {
+      "text": "House notes v2 is bringing everything to the altar already, having swallowed up the whole family history.",
+      "stock": false,
+      "audio": true
+    },
+    "refusal": {
+      "text": "No wedding is needed today, so let us keep House notes v2 in the bridal suite.",
+      "stock": false,
+      "audio": true
+    }
+  }
+}
