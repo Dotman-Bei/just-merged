@@ -18,6 +18,9 @@ One row per dispatch. The orchestrator re-runs every gate itself, compares each 
 | shared:2 | standard | sonnet | claude-sonnet-5-6 | medium, high | first try, matches the plan | 5e33b50 |
 | merge:2 | standard | sonnet | claude-sonnet-5-6 | high, high | first try, matches the plan | afa28c9 |
 | scaffold-proof:4 | top | opus | claude-opus-5-6 | high, high | first try, matches the plan (note 3) | 1253fef |
+| merge:4 | standard | sonnet | claude-sonnet-5-6 | high, high | first try, matches the plan | a36a390 |
+| shared:3 | standard | sonnet | claude-sonnet-5-6 | high, high | first try, matches the plan | 608ba80 |
+| merge:5 | standard | sonnet | claude-sonnet-5-6 | low, high | first try, matches the plan | 04e393e |
 
 ## Notes
 
