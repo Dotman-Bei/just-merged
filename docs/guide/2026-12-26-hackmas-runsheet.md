@@ -23,7 +23,7 @@ Observed 2026-12-26: 18 commits behind and 7 ahead of `origin/main`; a dry-run m
 `build-system-main/` and `build-system-demo/` are not used.
 
 ## Tollgate
-Report: `docs/tollgate/2026-12-26-tollgate.md` (from Step 0a). CLEAR: 0a, 0, 1, 1.5, and 2.5 (browser scenes only). **BLOCKED: 2 and 3** on row C1 (no confirmed Fly.io account).
+Report: `docs/tollgate/2026-12-26-tollgate.md` (from Step 0a). CLEAR: 0a, 0, 1, 1.5, 2 (on C1; C3 connectors still open), 2.5 (browser scenes only), 3. C1 passed 12-28.
 Do not install the old `sprite` CLI; it does not work with Sprites 2. Use flyctl 0.5.39+, SSH or the HTTP API.
 
 ## Goal
@@ -43,7 +43,7 @@ Builder skills: Solidity/DeFi, TypeScript/React, Python/ML.
 | 3 closing | run | deploy, repo public, post, form |
 
 - **Mode:** guided.
-- **Entries:** one flagship through the full pipeline. A second, small entry is decided Dec 30 evening, only if the flagship is already deployed.
+- **Entries:** one flagship. No second entry: nothing was deployed by Dec 30.
 - **Prize shortlist (3):** (1) Grand $2,500: core; (2) Ugliest Sweater $1,000: same build, won on concept; (3) Box $1,500: the only partner cash prize. Pinecone, Deepgram, WorkOS only where they do a real job in the product. Whether one project can win several prizes is not stated; Fly's Pinecone post suggests partner prizes stack with cash.
 - **Risk appetite:** `novel-wow` (recommended; user may override). No weighted criteria, taste-based prizes, sweater clones already public on day one. Guardrail: one demo path, 2-3 connectors at most.
 - **Sponsor depth:** deep: Sprites + connectors (incl. managed OpenRouter, Claude Linked Billing), Box, Deepgram, Pinecone. Lighter: WorkOS.
@@ -75,23 +75,28 @@ Re-check the event page daily. Pinecone brief is out (see the pack's `updates.md
 
 ## Frontend
 - Looks come only from https://www.seesaw.website (user rule). Excluded by the last-3 history rule today: `superstate`, `frank-chimero-v2`, `sol`.
-- **Open decision before Step 1.5:** the Sweater award rewards tacky interfaces. Recommended: keep seesaw for layout and put the tackiness in the concept and what the agent produces (artifacts, voice, copy), choosing a loud seesaw entry. Alternative: an explicit user-approved "sweater mode" override.
+- **Decided (12-30):** seesaw only. The user did not answer the "sweater mode" question, so their original rule stands. Tackiness goes into concept, voice, certificates and copy; pick a loud seesaw entry.
 
 ## Step status
 | Step | Status | Artifact | Verified | Seat |
 |---|---|---|---|---|
 | 0a | done | `docs/resources/2026-12-26-hackmas/`, tollgate report (c1e99bf) | guide reviewed 12-27: pushed, partner files present, prizes and deadline match the live page; one rule change recorded in `updates.md` | `claude-opus-5-6`, `high` |
 | 0 | done | `docs/idea-forge/2026-12-27-just-merged-brief.md` (baa07a0) | guide reviewed 12-27: pushed, all required fields present, repo renamed, kickoff block matches the template | `opus` / `max` as kickoff (model id not reported to guide) |
-| 1 | pending | | | |
+| 1 | spec pushed, plans pending | `docs/superpowers/specs/2026-12-30-just-merged-design.md` (cf7ce4b) | guide reviewed 12-30: matches every section the user approved; one schedule gap (demo video, social post and public-repo flip missing from section 13) sent back with the approval | `claude-opus-5-6` |
 | 1.5 | pending | | | |
 | 2 | pending | | | |
 | 2.5 | pending | | | |
 | 3 | pending | | | |
 
 ## Next action
-Step 1 is running (architect). When it commits, back to the guide to verify and get the preflight and Step 1.5 kickoffs. Fly.io account, card and $5 spend alert: done 12-28 (tollgate C1 PASS).
+User: approve the spec with the schedule fix, and add the Box, Deepgram and Gemini connectors. When the plans are pushed, back to the guide to verify and get the preflight and Step 1.5 kickoffs.
+
+## Timeline (WAT, supersedes Calendar targets)
+Dec 30: plans, 1.5, connector proof, merge. Dec 31 18:00: cut gate (drive-thru and column dropped unless the lobby wedding is live and filing to Box). Jan 1 before 16:00: demo recorded, post drafted, repo checked. Jan 1 17:00: scheduled run marries the brunch couple. Jan 1 17:00-22:00: check evidence, repo public, post, submit. Deadline Jan 2 08:59.
+
+## Before the repo goes public
+- Check `docs/` for personal details and account names; commit authorship exposes the user's email address in history (user decides). Secret scan.
 
 ## Open blockers
 - Connector accounts and keys (user): dedicated Box demo account, Deepgram key, Gemini key; add the three connectors in the Fly dashboard with no Sprite access yet.
 - Gemini API key: user creates it in AI Studio and enters it only in the Fly connector. At deploy, check the free-tier daily limits and decide on a $5 prepay.
-- Frontend decision above (needed before Step 1.5).
