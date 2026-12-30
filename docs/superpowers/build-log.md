@@ -47,6 +47,7 @@ One row per dispatch. The orchestrator re-runs every gate itself, compares each 
 | drive-thru:1 | top | opus | claude-opus-5-6 | high, high | first try, matches the plan (note 16) | dd18968 |
 | drive-thru:3 | standard | sonnet | claude-sonnet-5-6 | low, high | first try, matches the plan | 0cd7dcc |
 | drive-thru:2 | top | opus | claude-opus-5-6 | medium, medium | first try, matches the plan | e63a65b |
+| drive-thru:5 | standard | sonnet | claude-sonnet-5-6 | low, high | first try, matches the plan | abbf81e |
 
 ## Notes
 

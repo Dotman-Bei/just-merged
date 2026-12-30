@@ -2541,7 +2541,7 @@
       "commit": "fix(web): say that Deepgram gets some pasted text",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "drive-thru:4",
