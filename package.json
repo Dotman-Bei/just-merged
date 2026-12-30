@@ -13,6 +13,7 @@
     "build": "tsx scripts/build.ts",
     "local": "tsx scripts/local.ts",
     "fits": "tsx scripts/fits.ts",
+    "shots": "tsx scripts/shots.ts",
     "deploy": "tsx scripts/deploy.ts",
     "job": "tsx scripts/jobs.ts",
     "live": "tsx scripts/live.ts"
