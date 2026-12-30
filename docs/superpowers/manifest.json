@@ -8,6 +8,7 @@
     "registry",
     "chapel",
     "frontend-data",
+    "frontend-ui",
     "release",
     "drive-thru",
     "wedding-column"
@@ -1267,6 +1268,462 @@
       "status": "pending"
     },
     {
+      "id": "frontend-ui:1",
+      "subsystem": "frontend-ui",
+      "title": "The look",
+      "plan": "docs/superpowers/plans/2026-12-30-frontend-ui.md",
+      "depends_on": [
+        "scaffold-proof:1"
+      ],
+      "effort": "low",
+      "files": {
+        "create": [
+          "apps/web/src/ui/tokens.css",
+          "apps/web/src/ui/parts.css",
+          "apps/web/src/ui/art.tsx",
+          "apps/web/src/ui/parts.tsx",
+          "apps/web/assets/icon.svg",
+          "apps/web/assets/fonts/caprasimo.woff2",
+          "apps/web/assets/fonts/hanken-grotesk.woff2",
+          "apps/web/assets/fonts/azeret-mono.woff2",
+          "apps/web/assets/fonts/OFL.txt"
+        ],
+        "modify": [],
+        "test": [
+          "apps/web/test/parts.test.tsx"
+        ]
+      },
+      "provides": [
+        "apps/web/src/ui/art: Sticker(props: { children: ReactNode; dark?: boolean; className?: string }): JSX.Element",
+        "apps/web/src/ui/art: const Burst: () => JSX.Element",
+        "apps/web/src/ui/art: Dot(props: { talking?: boolean; halo?: boolean; className?: string }): JSX.Element",
+        "apps/web/src/ui/art: FileFace(props: { side: \"older\" | \"newer\"; className?: string }): JSX.Element",
+        "apps/web/src/ui/art: const Couple: (props: { joined?: boolean; className?: string }) => JSX.Element",
+        "apps/web/src/ui/art: const Star: () => JSX.Element",
+        "apps/web/src/ui/parts: useTitle(title: string): void",
+        "apps/web/src/ui/parts: type Shape = \"round\" | \"cut\" | \"wavy\"",
+        "apps/web/src/ui/parts: const Plate: (props: { shape?: Shape; tone?: \"\" | \"older\" | \"newer\"; children: ReactNode }) => JSX.Element",
+        "apps/web/src/ui/parts: const FileLabel: (props: { side: \"older\" | \"newer\"; name: string }) => JSX.Element",
+        "apps/web/src/ui/parts: const WAVY = \"wavy\"",
+        "apps/web/src/ui/parts: Marquee(props: { words: readonly string[] }): JSX.Element",
+        "apps/web/src/ui/parts: dayName(day: string): string",
+        "apps/web/src/ui/parts: vegasTime(iso: string): string",
+        "apps/web/src/ui/parts: const count: (n: number, one: string, many?: string) => string",
+        "apps/web/src/ui/parts: const Notice: (props: { children: ReactNode; tone?: \"\" | \"bad\" }) => JSX.Element",
+        "apps/web/src/ui/parts: Waiting(props: { status: \"loading\" | \"failed\"; what: string; reload: () => void }): JSX.Element"
+      ],
+      "requires": [],
+      "gate": {
+        "run": "npm run gate -- apps/web/test/parts.test.tsx",
+        "expect": "PASS"
+      },
+      "commit": "feat(web): add the chapel look",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "frontend-ui:2",
+      "subsystem": "frontend-ui",
+      "title": "The ceremony",
+      "plan": "docs/superpowers/plans/2026-12-30-frontend-ui.md",
+      "depends_on": [
+        "merge:1",
+        "merge:4",
+        "merge:5",
+        "shared:3",
+        "shared:4",
+        "frontend-data:1",
+        "frontend-data:2",
+        "frontend-ui:1"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [
+          "apps/web/src/ui/certificate.tsx",
+          "apps/web/src/ui/speak.tsx",
+          "apps/web/src/ui/ceremony.tsx",
+          "apps/web/src/ui/ceremony.css",
+          "apps/web/test/weddings.ts"
+        ],
+        "modify": [],
+        "test": [
+          "apps/web/test/ceremony-stage.test.tsx"
+        ]
+      },
+      "provides": [
+        "apps/web/src/ui/certificate: interface Stamped { number: string; filedAt: string }",
+        "apps/web/src/ui/certificate: const FiledStamp: (props: Stamped) => JSX.Element",
+        "apps/web/src/ui/certificate: CertificateSheet(props: { certificate: Certificate; stamp: Stamped | null; settledBy: string }): JSX.Element",
+        "apps/web/src/ui/speak: HoldToSpeak(props: { hearing: CeremonyState[\"hearing\"]; onHold: () => void; onClip: (clip: Blob) => void }): JSX.Element",
+        "apps/web/src/ui/ceremony: interface CeremonyProps { view: CeremonyView; host: CeremonyHost; witness: string; exit: ReactNode; smallPrint?: string; script?: DotScript | null; sound?: () => ChapelSound }",
+        "apps/web/src/ui/ceremony: CeremonyStage(props: CeremonyProps): JSX.Element",
+        "apps/web/test/weddings: pairOf(coupleId: string): Pair",
+        "apps/web/test/weddings: viewOf(coupleId: string, id?: string): CeremonyView",
+        "apps/web/test/weddings: certificateOf(coupleId: string, choices: Choices): Certificate"
+      ],
+      "requires": [
+        "@jm/content/couples: const LOBBY: readonly CoupleContent[]",
+        "@jm/content/couples: const linesOf: (couple: CoupleContent) => CoupleLines",
+        "@jm/merge/types: interface Certificate { title: string; names: FileNames; entries: CertificateEntry[]; totals: CertificateTotals }",
+        "@jm/merge/types: interface CertificateEntry { kind: EntryKind; olderLine: number | null; newerLine: number | null; olderText: string | null; newerText: string | null; kept: string[]; choice: Choice | null }",
+        "@jm/merge/types: interface Objection { id: number; olderText: string; newerText: string; reason: \"similar\" | \"same-spot\"; numbersDiffer: boolean; staged: boolean }",
+        "@jm/merge/types: type Choice = Side | \"both\"",
+        "@jm/merge/types: type Choices = Record<number, Choice>",
+        "@jm/merge/types: type EntryKind = \"shared\" | \"reworded\" | \"objection\" | \"older-only\" | \"newer-only\"",
+        "@jm/merge/wedding: interface Pair { title: string; names: FileNames; older: DocLine[]; newer: DocLine[] }",
+        "@jm/merge/wedding: marry(pair: Pair, choices: Choices): Wedding",
+        "@jm/shared/api: interface Answer { objection: number; choice: Choice }",
+        "@jm/shared/api: interface FinishView { certificate: Certificate; downloads: Links }",
+        "@jm/shared/api: type FileAnswer = ClerkAnswer | { status: \"unavailable\" } | { status: \"limit\" } | { status: \"mismatch\" }",
+        "@jm/shared/ceremony: ceremonyFor(id: string, pair: Pair): Ceremony",
+        "@jm/shared/ceremony: interface CeremonyView extends Ceremony { script: DotScript }",
+        "@jm/shared/ceremony: interface DotScript { source: \"recorded\" | \"live\" | \"stock\"; lines: Record<string, DotLine> }",
+        "@jm/shared/dot: const stockScript: (ceremony: Ceremony) => DotScript",
+        "apps/web/src/data/api: interface CeremonyHost { listen(objection: number, clip: Blob): Promise<Heard>; finish(answers: Answer[]): Promise<FinishView | null>; file: ((answers: Answer[]) => Promise<FileAnswer>) | null }",
+        "apps/web/src/data/ceremony: const currentObjection: (state: CeremonyState) => Objection | null",
+        "apps/web/src/data/ceremony: const staged: (state: CeremonyState) => Objection[]",
+        "apps/web/src/data/ceremony: const tapList: (state: CeremonyState) => Objection[]",
+        "apps/web/src/data/ceremony: const unanswered: (state: CeremonyState) => Objection[]",
+        "apps/web/src/data/ceremony: interface CeremonyState { view: CeremonyView; step: Step; current: number; answers: Record<number, Choice>; hearing: \"idle\" | \"working\" | Heard; finish: \"idle\" | \"working\" | \"called-off\" | \"failed\" | FinishView; filing: \"idle\" | \"working\" | FileAnswer }",
+        "apps/web/src/data/ceremony: lineFor(state: CeremonyState): (DotLine & { slot: string }) | null",
+        "apps/web/src/data/notices: const RECORDED_LABEL = \"Recorded earlier\"",
+        "apps/web/src/data/notices: const RECORDING_NOTICE = \"Your recording goes to Deepgram to be turned into text. We don't keep it. You can tap instead.\"",
+        "apps/web/src/data/sound: createSound(context?: AudioContext): ChapelSound",
+        "apps/web/src/data/sound: interface ChapelSound { startOrgan(): void; stopOrgan(): void; ringBells(): void; say(url: string): Promise<void>; hush(): void; setMuted(muted: boolean): void }",
+        "apps/web/src/data/use-ceremony: interface CeremonyControls { state: CeremonyState; next(): void; choose(objection: number, choice: Choice): void; revisit(objection: number): void; speak(clip: Blob): Promise<void>; pronounce(): Promise<void>; retryFiling(): Promise<void>; setScript(script: DotScript): void }",
+        "apps/web/src/data/use-ceremony: useCeremony(view: CeremonyView, host: CeremonyHost): CeremonyControls",
+        "apps/web/src/data/use-recorder: useRecorder(onClip: (clip: Blob) => void): Recorder",
+        "apps/web/src/ui/art: Dot(props: { talking?: boolean; halo?: boolean; className?: string }): JSX.Element",
+        "apps/web/src/ui/art: Sticker(props: { children: ReactNode; dark?: boolean; className?: string }): JSX.Element",
+        "apps/web/src/ui/art: const Burst: () => JSX.Element",
+        "apps/web/src/ui/art: const Couple: (props: { joined?: boolean; className?: string }) => JSX.Element",
+        "apps/web/src/ui/parts: const FileLabel: (props: { side: \"older\" | \"newer\"; name: string }) => JSX.Element",
+        "apps/web/src/ui/parts: const Notice: (props: { children: ReactNode; tone?: \"\" | \"bad\" }) => JSX.Element",
+        "apps/web/src/ui/parts: const Plate: (props: { shape?: Shape; tone?: \"\" | \"older\" | \"newer\"; children: ReactNode }) => JSX.Element",
+        "apps/web/src/ui/parts: const WAVY = \"wavy\"",
+        "apps/web/src/ui/parts: const count: (n: number, one: string, many?: string) => string"
+      ],
+      "gate": {
+        "run": "npm run gate -- apps/web/test/ceremony-stage.test.tsx",
+        "expect": "PASS"
+      },
+      "commit": "feat(web): stage the ceremony",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "frontend-ui:3",
+      "subsystem": "frontend-ui",
+      "title": "The public pages",
+      "plan": "docs/superpowers/plans/2026-12-30-frontend-ui.md",
+      "depends_on": [
+        "merge:5",
+        "shared:4",
+        "frontend-data:1",
+        "frontend-data:2",
+        "frontend-data:3",
+        "frontend-ui:1",
+        "frontend-ui:2"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [
+          "apps/web/src/ui/shell.tsx",
+          "apps/web/src/ui/tile.tsx",
+          "apps/web/src/ui/pages.css",
+          "apps/web/src/ui/chapel.css",
+          "apps/web/src/public/app.tsx",
+          "apps/web/src/public/lobby.tsx",
+          "apps/web/src/public/wedding.tsx",
+          "apps/web/src/public/registry.tsx"
+        ],
+        "modify": [
+          "apps/web/src/public/index.html",
+          "apps/web/src/public/main.tsx"
+        ],
+        "test": [
+          "apps/web/test/public-pages.test.tsx"
+        ]
+      },
+      "provides": [
+        "apps/web/src/ui/shell: interface NavItem { to: string; label: string }",
+        "apps/web/src/ui/shell: Shell(props: { sign: string; left: readonly NavItem[]; right: readonly NavItem[]; children: ReactNode }): JSX.Element",
+        "apps/web/src/ui/tile: CoupleTile(props: { couple: CoupleCard; index: number; to: string; action: string }): JSX.Element",
+        "apps/web/src/public/app: const App: () => JSX.Element"
+      ],
+      "requires": [
+        "@jm/content/couples: const LOBBY: readonly CoupleContent[]",
+        "@jm/shared/api: interface CoupleCard { id: string; title: string; names: FileNames }",
+        "@jm/shared/api: interface FinishedWedding { id: string; title: string; names: FileNames; date: string; settledBy: \"agent\" | \"owner\"; number: string; filedAt: string; certificate: Certificate; links: Links; announcement: string | null }",
+        "@jm/shared/api: interface PublicList { list: WeddingList | null; stale: boolean }",
+        "@jm/shared/api: interface WaitingCouple { id: string; title: string; names: FileNames; since: string; objections: number }",
+        "@jm/shared/api: interface WeddingList { finished: FinishedWedding[]; waiting: WaitingCouple[]; turnedAway: TurnedAway[]; visitorsToday: number; folderLink: string; asOf: string }",
+        "apps/web/src/data/api: const getCeremony: (id: string) => Promise<CeremonyView>",
+        "apps/web/src/data/api: const getCouples: () => Promise<CoupleCard[]>",
+        "apps/web/src/data/api: const getRegistry: () => Promise<PublicList>",
+        "apps/web/src/data/api: const lobbyHost: (id: string) => CeremonyHost",
+        "apps/web/src/data/notices: const FICTION_NOTICE = \"These files and people are made up.\"",
+        "apps/web/src/data/use-load: type Load<T> = { status: \"loading\" } | { status: \"ready\"; data: T } | { status: \"failed\" }",
+        "apps/web/src/data/use-load: useLoad<T>(load: () => Promise<T>): Load<T> & { reload: () => void }",
+        "apps/web/src/ui/art: Dot(props: { talking?: boolean; halo?: boolean; className?: string }): JSX.Element",
+        "apps/web/src/ui/art: FileFace(props: { side: \"older\" | \"newer\"; className?: string }): JSX.Element",
+        "apps/web/src/ui/art: Sticker(props: { children: ReactNode; dark?: boolean; className?: string }): JSX.Element",
+        "apps/web/src/ui/art: const Couple: (props: { joined?: boolean; className?: string }) => JSX.Element",
+        "apps/web/src/ui/art: const Star: () => JSX.Element",
+        "apps/web/src/ui/ceremony: CeremonyStage(props: CeremonyProps): JSX.Element",
+        "apps/web/src/ui/certificate: CertificateSheet(props: { certificate: Certificate; stamp: Stamped | null; settledBy: string }): JSX.Element",
+        "apps/web/src/ui/parts: Marquee(props: { words: readonly string[] }): JSX.Element",
+        "apps/web/src/ui/parts: Waiting(props: { status: \"loading\" | \"failed\"; what: string; reload: () => void }): JSX.Element",
+        "apps/web/src/ui/parts: const FileLabel: (props: { side: \"older\" | \"newer\"; name: string }) => JSX.Element",
+        "apps/web/src/ui/parts: const Notice: (props: { children: ReactNode; tone?: \"\" | \"bad\" }) => JSX.Element",
+        "apps/web/src/ui/parts: const Plate: (props: { shape?: Shape; tone?: \"\" | \"older\" | \"newer\"; children: ReactNode }) => JSX.Element",
+        "apps/web/src/ui/parts: const WAVY = \"wavy\"",
+        "apps/web/src/ui/parts: const count: (n: number, one: string, many?: string) => string",
+        "apps/web/src/ui/parts: dayName(day: string): string",
+        "apps/web/src/ui/parts: type Shape = \"round\" | \"cut\" | \"wavy\"",
+        "apps/web/src/ui/parts: useTitle(title: string): void",
+        "apps/web/src/ui/parts: vegasTime(iso: string): string",
+        "apps/web/test/weddings: certificateOf(coupleId: string, choices: Choices): Certificate",
+        "apps/web/test/weddings: pairOf(coupleId: string): Pair"
+      ],
+      "gate": {
+        "run": "npm run gate -- apps/web/test/public-pages.test.tsx scripts/test/sites.test.ts",
+        "expect": "PASS"
+      },
+      "commit": "feat(web): open the lobby and the registry",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "frontend-ui:4",
+      "subsystem": "frontend-ui",
+      "title": "The owner’s pages",
+      "plan": "docs/superpowers/plans/2026-12-30-frontend-ui.md",
+      "depends_on": [
+        "frontend-data:1",
+        "frontend-data:2",
+        "frontend-data:3",
+        "frontend-ui:1",
+        "frontend-ui:2",
+        "frontend-ui:3"
+      ],
+      "effort": "low",
+      "files": {
+        "create": [
+          "apps/web/src/owner/app.tsx"
+        ],
+        "modify": [
+          "apps/web/src/owner/index.html",
+          "apps/web/src/owner/main.tsx"
+        ],
+        "test": [
+          "apps/web/test/owner-pages.test.tsx"
+        ]
+      },
+      "provides": [
+        "apps/web/src/owner/app: const App: () => JSX.Element"
+      ],
+      "requires": [
+        "apps/web/src/data/api: const getWaiting: () => Promise<OwnerList>",
+        "apps/web/src/data/api: const getWaitingCeremony: (id: string) => Promise<CeremonyView>",
+        "apps/web/src/data/api: interface OwnerList { waiting: WaitingCouple[]; settled: FinishedWedding[] }",
+        "apps/web/src/data/api: ownerHost(id: string): CeremonyHost",
+        "apps/web/src/data/notices: const FICTION_NOTICE = \"These files and people are made up.\"",
+        "apps/web/src/data/use-load: useLoad<T>(load: () => Promise<T>): Load<T> & { reload: () => void }",
+        "apps/web/src/ui/ceremony: CeremonyStage(props: CeremonyProps): JSX.Element",
+        "apps/web/src/ui/parts: Waiting(props: { status: \"loading\" | \"failed\"; what: string; reload: () => void }): JSX.Element",
+        "apps/web/src/ui/parts: const Notice: (props: { children: ReactNode; tone?: \"\" | \"bad\" }) => JSX.Element",
+        "apps/web/src/ui/parts: const WAVY = \"wavy\"",
+        "apps/web/src/ui/parts: const count: (n: number, one: string, many?: string) => string",
+        "apps/web/src/ui/parts: dayName(day: string): string",
+        "apps/web/src/ui/parts: useTitle(title: string): void",
+        "apps/web/src/ui/shell: Shell(props: { sign: string; left: readonly NavItem[]; right: readonly NavItem[]; children: ReactNode }): JSX.Element",
+        "apps/web/src/ui/shell: interface NavItem { to: string; label: string }",
+        "apps/web/src/ui/tile: CoupleTile(props: { couple: CoupleCard; index: number; to: string; action: string }): JSX.Element",
+        "apps/web/test/weddings: certificateOf(coupleId: string, choices: Choices): Certificate",
+        "apps/web/test/weddings: pairOf(coupleId: string): Pair",
+        "apps/web/test/weddings: viewOf(coupleId: string, id?: string): CeremonyView"
+      ],
+      "gate": {
+        "run": "npm run gate -- apps/web/test/owner-pages.test.tsx scripts/test/sites.test.ts",
+        "expect": "PASS"
+      },
+      "commit": "feat(web): open the back office",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "frontend-ui:5",
+      "subsystem": "frontend-ui",
+      "title": "Look at every page",
+      "plan": "docs/superpowers/plans/2026-12-30-frontend-ui.md",
+      "depends_on": [
+        "scaffold-proof:1",
+        "frontend-data:1",
+        "release:2",
+        "frontend-ui:3",
+        "frontend-ui:4"
+      ],
+      "effort": "medium",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "scripts/shots.ts",
+          "docs/design/build/lobby-desktop.png",
+          "docs/design/build/lobby-mobile.png",
+          "docs/design/build/lost-desktop.png",
+          "docs/design/build/lost-mobile.png",
+          "docs/design/build/wedding-door-desktop.png",
+          "docs/design/build/wedding-door-mobile.png",
+          "docs/design/build/wedding-blood-test-desktop.png",
+          "docs/design/build/wedding-blood-test-mobile.png",
+          "docs/design/build/wedding-vows-desktop.png",
+          "docs/design/build/wedding-vows-mobile.png",
+          "docs/design/build/wedding-objection-desktop.png",
+          "docs/design/build/wedding-objection-mobile.png",
+          "docs/design/build/wedding-listening-desktop.png",
+          "docs/design/build/wedding-listening-mobile.png",
+          "docs/design/build/wedding-heard-desktop.png",
+          "docs/design/build/wedding-heard-mobile.png",
+          "docs/design/build/wedding-last-call-desktop.png",
+          "docs/design/build/wedding-last-call-mobile.png",
+          "docs/design/build/wedding-married-desktop.png",
+          "docs/design/build/wedding-married-mobile.png",
+          "docs/design/build/wedding-refused-desktop.png",
+          "docs/design/build/wedding-refused-mobile.png",
+          "docs/design/build/registry-desktop.png",
+          "docs/design/build/registry-mobile.png",
+          "docs/design/build/certificate-desktop.png",
+          "docs/design/build/certificate-mobile.png",
+          "docs/design/build/owner-desktop.png",
+          "docs/design/build/owner-mobile.png",
+          "docs/design/build/owner-wedding-desktop.png",
+          "docs/design/build/owner-wedding-mobile.png"
+        ],
+        "modify": [
+          "package.json",
+          "package-lock.json"
+        ],
+        "test": []
+      },
+      "provides": [],
+      "requires": [
+        "apps/web/src/data/notices: const RECORDING_NOTICE = \"Your recording goes to Deepgram to be turned into text. We don't keep it. You can tap instead.\""
+      ],
+      "gate": {
+        "run": "npm run shots",
+        "expect": "SHOTS: PASS"
+      },
+      "commit": "test(web): photograph every page",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "frontend-ui:6",
+      "subsystem": "frontend-ui",
+      "title": "The drive-thru page",
+      "plan": "docs/superpowers/plans/2026-12-30-frontend-ui.md",
+      "depends_on": [
+        "shared:3",
+        "frontend-data:1",
+        "drive-thru:3",
+        "frontend-ui:1",
+        "frontend-ui:2",
+        "frontend-ui:3"
+      ],
+      "effort": "low",
+      "files": {
+        "create": [
+          "apps/web/src/public/drive-thru.tsx"
+        ],
+        "modify": [
+          "apps/web/src/public/app.tsx",
+          "apps/web/src/public/lobby.tsx",
+          "apps/web/src/ui/pages.css"
+        ],
+        "test": [
+          "apps/web/test/drive-thru-page.test.tsx"
+        ]
+      },
+      "provides": [
+        "apps/web/src/public/drive-thru: DriveThruPage(): JSX.Element"
+      ],
+      "requires": [
+        "@jm/shared/ceremony: interface CeremonyView extends Ceremony { script: DotScript }",
+        "@jm/shared/ceremony: interface DotScript { source: \"recorded\" | \"live\" | \"stock\"; lines: Record<string, DotLine> }",
+        "apps/web/src/data/drive-thru: const MAX_CHARACTERS = 5000",
+        "apps/web/src/data/drive-thru: const MAX_LINES = 100",
+        "apps/web/src/data/drive-thru: const PROBLEMS: { readonly empty: \"Both boxes need some text.\"; readonly too_long: \"That's too long for the window: 5,000 characters and 100 lines a box.\" }",
+        "apps/web/src/data/drive-thru: const driveThruHost: (boxes: Boxes) => CeremonyHost",
+        "apps/web/src/data/drive-thru: const getLines: (boxes: Boxes) => Promise<DotScript>",
+        "apps/web/src/data/drive-thru: const openWindow: (boxes: Boxes) => Promise<DriveThruOpening>",
+        "apps/web/src/data/drive-thru: interface Boxes { older: string; newer: string }",
+        "apps/web/src/data/notices: const DRIVE_THRU_NOTICE: string",
+        "apps/web/src/public/app: const App: () => JSX.Element",
+        "apps/web/src/ui/art: Dot(props: { talking?: boolean; halo?: boolean; className?: string }): JSX.Element",
+        "apps/web/src/ui/ceremony: CeremonyStage(props: CeremonyProps): JSX.Element",
+        "apps/web/src/ui/parts: const Notice: (props: { children: ReactNode; tone?: \"\" | \"bad\" }) => JSX.Element",
+        "apps/web/src/ui/parts: const Plate: (props: { shape?: Shape; tone?: \"\" | \"older\" | \"newer\"; children: ReactNode }) => JSX.Element",
+        "apps/web/src/ui/parts: const WAVY = \"wavy\"",
+        "apps/web/src/ui/parts: useTitle(title: string): void",
+        "apps/web/test/weddings: viewOf(coupleId: string, id?: string): CeremonyView"
+      ],
+      "gate": {
+        "run": "npm run gate -- apps/web/test/drive-thru-page.test.tsx apps/web/test/public-pages.test.tsx scripts/test/sites.test.ts",
+        "expect": "PASS"
+      },
+      "commit": "feat(web): add the drive-thru window",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "frontend-ui:7",
+      "subsystem": "frontend-ui",
+      "title": "Look at the drive-thru",
+      "plan": "docs/superpowers/plans/2026-12-30-frontend-ui.md",
+      "depends_on": [
+        "drive-thru:2",
+        "frontend-ui:5",
+        "frontend-ui:6"
+      ],
+      "effort": "low",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "docs/design/build/drive-thru-desktop.png",
+          "docs/design/build/drive-thru-mobile.png",
+          "docs/design/build/drive-thru-empty-desktop.png",
+          "docs/design/build/drive-thru-empty-mobile.png",
+          "docs/design/build/drive-thru-filled-desktop.png",
+          "docs/design/build/drive-thru-filled-mobile.png",
+          "docs/design/build/drive-thru-objection-desktop.png",
+          "docs/design/build/drive-thru-objection-mobile.png",
+          "docs/design/build/drive-thru-married-desktop.png",
+          "docs/design/build/drive-thru-married-mobile.png"
+        ],
+        "modify": [
+          "scripts/shots.ts"
+        ],
+        "test": []
+      },
+      "provides": [],
+      "requires": [],
+      "gate": {
+        "run": "npm run shots -- drive-thru",
+        "expect": "SHOTS: PASS"
+      },
+      "commit": "test(web): photograph the drive-thru",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
       "id": "release:1",
       "subsystem": "release",
       "title": "Assemble and build the two servers",
@@ -1567,6 +2024,9 @@
       "plan": "docs/superpowers/plans/2026-12-30-release.md",
       "depends_on": [
         "frontend-data:2",
+        "frontend-ui:3",
+        "frontend-ui:4",
+        "frontend-ui:5",
         "release:2",
         "release:4"
       ],
