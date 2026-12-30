@@ -100,4 +100,4 @@ Dec 30: plans, 1.5, connector proof, merge. Dec 31 18:00: cut gate (drive-thru a
 ## Open blockers
 - Connectors (checked in the dashboard 12-30): Box (new developer account), Deepgram and Google Gemini connected, no Sprite access yet (tollgate C3 PASS). Dashboard: organization `emmanuel-bamigboye`, Sandboxes > Connectors.
 - Plan check: an access rule needs every label listed, so `chapel` and `registry` cannot both be listed on one rule. Verify the scaffold-proof plan grants the two shared connectors in a way that admits both (and Box admits `registry` only).
-- At deploy: check Gemini's free-tier daily limits in AI Studio and set the drive-thru limit below them.
+- Gemini limits (read 12-30, `updates.md` section 6): 3.8 Flash 20 a day, 3.5 Flash Lite 500 a day. Switch the model to Flash Lite; verify the plans do.

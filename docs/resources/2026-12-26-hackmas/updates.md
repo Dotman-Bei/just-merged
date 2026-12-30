@@ -33,3 +33,13 @@ Checked 2026-12-27. Sources: https://fly.io/sprites/ecosystem.md (Google Gemini 
 - Daily request limits exist per project and reset at midnight Pacific. Per-model text limits are shown only inside AI Studio (**gap**). Paid Tier 1 starts with a prepay, usually $5.
 
 **Untested (check on a Sprite before designing around them):** TTS audio output and inline audio input through the gateway.
+
+## 6. Gemini free-tier limits, measured (2026-12-30)
+Read in AI Studio's Rate Limit page for the user's Default Gemini Project (free tier):
+
+| Model | Requests per minute | Requests per day |
+|---|---|---|
+| `gemini-3.8-flash` | 5 | **20** |
+| `gemini-3.5-flash-lite` | 15 | 500 |
+
+20 a day cannot cover the rehearsal, the daily run and a 40-wedding drive-thru cap. **Use `gemini-3.5-flash-lite` as the configured model** (guide recommendation; this overrides the model name in the design spec, section 6). Pace the rehearsal under 15 requests a minute. Limits are per Google project and shared with anything else using that project; which project holds the Fly connector's key is not confirmed.
