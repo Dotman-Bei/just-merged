@@ -15,7 +15,7 @@ The form has no field for choosing a prize. We aim for the Grand Prize, the Ugli
 | Which Sprites connector(s) it uses | Box, Google Gemini and Deepgram |
 | Link to code | https://github.com/Dotman-Bei/just-merged |
 | Link to demo | https://chapel-caf67.sprites.app |
-| Link to a post that tags @flydotio | TBD-post-build:post-url |
+| Link to a post that tags @flydotio | https://x.com/Heisbei02/status/2138415042353643705 |
 
 ## Anything else for the judges
 

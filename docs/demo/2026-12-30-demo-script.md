@@ -109,8 +109,8 @@ What is real and what is made: the ceremony, the spoken answer's recognition, th
 | Description | the text in `docs/gates/post-draft.md`; music: Wagner's Bridal Chorus (public domain), synthesized by the app |
 | Tags | @flydotio |
 | Visibility | unlisted: not applicable until posted |
-| URL | TBD |
-| Verified logged-out | TBD |
+| URL | https://x.com/Heisbei02/status/2138415042353643705 |
+| Verified logged-out | yes, through X's public embed service: X blocks the signed-out test browser |
 | Resolves | submission-draft demo video URL |
 
 ## 8 — Status ledger

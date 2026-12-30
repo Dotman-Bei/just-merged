@@ -6,7 +6,7 @@ A 24-hour Las Vegas wedding chapel for files like `FINAL.docx` and `FINAL (1).do
 ## Demo
 
 - **Live chapel:** https://chapel-caf67.sprites.app
-- **Short video, in our post:** TBD-post-build:post-url
+- **Short video, in our post:** https://x.com/Heisbei02/status/2138415042353643705
 - **The agent's Box folder, view only:** https://app.box.com/s/c43vawntrs1qisocvedejtpaq81q1ron
 
 All the files and people in the demo are made up.
