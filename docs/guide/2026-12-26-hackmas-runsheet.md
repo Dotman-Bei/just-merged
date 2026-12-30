@@ -98,6 +98,6 @@ Dec 30: plans, 1.5, connector proof, merge. Dec 31 18:00: cut gate (drive-thru a
 - Check `docs/` for personal details and account names; commit authorship exposes the user's email address in history (user decides). Secret scan.
 
 ## Open blockers
-- Connectors (checked in the dashboard 12-30 11:00): Deepgram and Google Gemini connected, no Sprite access. **Box still to add** (user creates the account; it starts empty). Dashboard: organization `emmanuel-bamigboye`, Sandboxes > Connectors.
+- Connectors (checked in the dashboard 12-30): Box (new developer account), Deepgram and Google Gemini connected, no Sprite access yet (tollgate C3 PASS). Dashboard: organization `emmanuel-bamigboye`, Sandboxes > Connectors.
 - Plan check: an access rule needs every label listed, so `chapel` and `registry` cannot both be listed on one rule. Verify the scaffold-proof plan grants the two shared connectors in a way that admits both (and Box admits `registry` only).
 - At deploy: check Gemini's free-tier daily limits in AI Studio and set the drive-thru limit below them.
