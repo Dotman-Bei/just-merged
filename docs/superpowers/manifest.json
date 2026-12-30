@@ -1770,7 +1770,7 @@
       "commit": "fix(web): keep hold-to-speak in sight on a phone",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "frontend-ui:6",
