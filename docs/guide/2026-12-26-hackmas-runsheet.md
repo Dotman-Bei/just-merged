@@ -82,14 +82,14 @@ Re-check the event page daily. Pinecone brief is out (see the pack's `updates.md
 |---|---|---|---|---|
 | 0a | done | `docs/resources/2026-12-26-hackmas/`, tollgate report (c1e99bf) | guide reviewed 12-27: pushed, partner files present, prizes and deadline match the live page; one rule change recorded in `updates.md` | `claude-opus-5-6`, `high` |
 | 0 | done | `docs/idea-forge/2026-12-27-just-merged-brief.md` (baa07a0) | guide reviewed 12-27: pushed, all required fields present, repo renamed, kickoff block matches the template | `opus` / `max` as kickoff (model id not reported to guide) |
-| 1 | done | spec, 9 plans, 41 tasks (13 human), `manifest.json`, submission draft, stack requirements (80e4730) | guide reviewed 12-30: model and gates checked; **one plan bug**: scaffold-proof:5 lists two labels on the shared connectors, which grants nobody (fix sent to the architect) | `claude-opus-5-6` |
+| 1 | done | spec, 9 plans, 41 tasks (13 human), `manifest.json`, submission draft, stack requirements (80e4730) | guide reviewed 12-30: model and gates checked; one plan bug (two labels on the shared connectors, which grants nobody) **fixed in 87b081b**: Gemini and Deepgram take the label `just-merged`, Box takes `registry`; verified 12-30 | `claude-opus-5-6` |
 | 1.5 | pending | | | |
 | 2 | pending | | | |
 | 2.5 | pending | | | |
 | 3 | pending | | | |
 
 ## Next action
-User: send the label fix to the architect, decide on hiding the email in history, then run Step 1.5 and the preflight in parallel fresh sessions. Preflight now covers only scaffold-proof:5 steps 1-3 (flyctl, sign-in, Sprites 2); steps 4-6 need scaffold-proof:3 built. Orchestrator starts after 1.5.
+User: decide on hiding the email in history, then run Step 1.5 and the preflight in parallel fresh sessions. Preflight now covers only scaffold-proof:5 steps 1-3 (flyctl, sign-in, Sprites 2); steps 4-6 need scaffold-proof:3 built. Orchestrator starts after 1.5.
 
 ## Timeline (WAT, supersedes Calendar targets)
 Dec 30: plans, 1.5, connector proof, merge. Dec 31 18:00: cut gate (drive-thru and column dropped unless the lobby wedding is live and filing to Box). Jan 1 before 16:00: demo recorded, post drafted, repo checked. Jan 1 17:00: scheduled run marries the brunch couple. Jan 1 17:00-22:00: check evidence, repo public, post, submit. Deadline Jan 2 08:59.
