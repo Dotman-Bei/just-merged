@@ -75,7 +75,30 @@ const owner: Walk = async ({ page, go, press, shot }) => {
   await shot("owner-wedding");
 };
 
-const WALKS: Record<string, Walk[]> = { core: [lobby, wedding, refusal, registry, owner] };
+const driveThru: Walk = async ({ page, go, press, shot }) => {
+  await go(`${CHAPEL}/drive-thru`);
+  await shot("drive-thru");
+  await press("Marry them");
+  await page.getByText("Both boxes need some text.").waitFor();
+  await shot("drive-thru-empty");
+  const shared = ["Band practice", "Load in through the side door.", "Bring your own cables.", "The neighbors have been warned."];
+  await page.getByLabel("The older version").fill([...shared, "Practice starts at 6 PM.", "Marco brings the amp."].join("\n"));
+  await page.getByLabel("The newer version").fill([...shared, "Practice starts at 7 PM.", "No drum solos after nine."].join("\n"));
+  await shot("drive-thru-filled");
+  await press("Marry them");
+  await press("Start the ceremony");
+  await press("On to the vows");
+  await press("Any objections?");
+  await page.getByText(RECORDING_NOTICE).waitFor();
+  await shot("drive-thru-objection");
+  await press(/Keep the newer/);
+  await press("That settles it");
+  await press("Pronounce them merged");
+  await page.getByText("Just merged!").waitFor();
+  await shot("drive-thru-married");
+};
+
+const WALKS: Record<string, Walk[]> = { core: [lobby, wedding, refusal, registry, owner], "drive-thru": [driveThru] };
 
 async function take(browser: Browser, size: Size, walk: Walk, problems: string[]): Promise<void> {
   const context = await browser.newContext({ viewport: SIZES[size], reducedMotion: "reduce" });
@@ -101,7 +124,16 @@ async function take(browser: Browser, size: Size, walk: Walk, problems: string[]
         if (await page.locator(".speak-button").isVisible()) {
           for (const low of await (size === "desktop" ? tooLow(page) : offPhone(page))) problems.push(`${size}: ${name}: ${low}`);
         }
+        // On a phone, the row with hold-to-speak sticks to the window. If it is over the answers, go to the bottom of the page, where it sits under them.
+        const was = await page.evaluate(() => {
+          const now = scrollY;
+          const row = document.querySelector(".answer")?.getBoundingClientRect().top ?? Infinity;
+          const answers = document.querySelector(".choices")?.getBoundingClientRect().bottom ?? 0;
+          if (row < answers) scrollTo(0, document.documentElement.scrollHeight);
+          return now;
+        });
         await page.screenshot({ path: `${INTO}/${name}-${size}.png`, fullPage: true });
+        await page.evaluate((y) => scrollTo(0, y), was);
       },
     });
   } catch (error) {
