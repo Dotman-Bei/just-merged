@@ -9,6 +9,7 @@ import { Gateway } from "@jm/shared/gateway";
 import { Gemini, type GeminiApi, paced } from "@jm/shared/gemini";
 import { ScriptShelf } from "@jm/shared/scripts";
 import { clerkApp } from "./clerk.ts";
+import { columnist } from "./column.ts";
 import { runDaily } from "./daily.ts";
 import { Filing } from "./filing.ts";
 import { ownerApp, prepareScript } from "./owner.ts";
@@ -32,6 +33,7 @@ const filing = new Filing({
   folderLink: need("BOX_FOLDER_LINK"),
   freshPerDay: Number(need("FRESH_PER_DAY")),
   now,
+  announce: columnist(writer),
 });
 
 // The owner page: the "http" service, private, signed in through Fly.

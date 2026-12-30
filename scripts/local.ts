@@ -7,6 +7,7 @@ import type { Hono } from "hono";
 import { Registry } from "../apps/chapel/src/registry.ts";
 import { chapelApp } from "../apps/chapel/src/app.ts";
 import { clerkApp } from "../apps/registry/src/clerk.ts";
+import { stockAnnouncement } from "../apps/registry/src/column.ts";
 import { runDaily } from "../apps/registry/src/daily.ts";
 import { Filing } from "../apps/registry/src/filing.ts";
 import { ownerApp } from "../apps/registry/src/owner.ts";
@@ -36,7 +37,7 @@ export async function pretend(): Promise<Local> {
   const box = new FakeCabinet();
   await seed(box, "0");
   const records = new Records(join(folder, "records.json"));
-  const filing = new Filing({ box, records, rootId: "0", fileLink: "#file-{id}", folderLink: "#folder", freshPerDay: 40, now: clock });
+  const filing = new Filing({ box, records, rootId: "0", fileLink: "#file-{id}", folderLink: "#folder", freshPerDay: 40, now: clock, announce: async (wedding) => stockAnnouncement(wedding) });
   for (const day of ["2026-12-31", "2027-01-01", "2027-01-02", "2027-01-03"]) {
     now = new Date(`${day}T16:00:00Z`);
     await runDaily(filing, async () => undefined);
