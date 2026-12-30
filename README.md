@@ -19,6 +19,7 @@ All the files and people in the demo are made up.
 - **Files the result in Box.** The page shows a stamp only after Box confirms both documents.
 - **Works while nobody is watching.** Every morning at 08:00 Pacific the agent looks for couples booked in Box, turns away the ones that fail the blood test, marries the ones with no conflict, and leaves the ones with a conflict waiting for the owner.
 - **A wedding column.** The agent writes a one-line society notice for each couple it marries. Code refuses any name or number that isn't true.
+- **A drive-thru window.** Paste two versions of a text and get the same ceremony. The chapel doesn't keep or file your text, but it does send it to Google and Deepgram: see "Your data" below.
 - **Safe by construction.** The public server has no access to Box at all. It can only ask the private one for a health check, for the public wedding list, or to repeat a wedding, and the private one checks everything again from the originals before it files anything.
 
 ## Quickstart
@@ -63,7 +64,7 @@ One grant lets the chapel call a single service on the registry. The owner's pag
 - **What Gemini sees:** the lines of the two files, facts that code worked out, and house rules: no real performers, no religion, no jokes about people named in the files. File text is marked as material, never as instructions.
 - **What happens to its answer:** code refuses a line that is too long, breaks the house rules, or has a number that isn't in the files. Names are checked too, a little less strictly at the start of a sentence. After two more tries, a stock line is used.
 - **What the agent won't do:** delete, move, rename or re-share anything in Box, or settle a conflict by itself.
-- **Your data:** recordings go to Deepgram to be turned into text and are not kept.
+- **Your data:** recordings go to Deepgram to be turned into text and are not kept. Text pasted into the drive-thru goes to Gemini's free tier, and Google may use it to improve its products. Parts of it can also go to Deepgram, to voice Dot's lines and to help it recognize a spoken answer. The chapel itself keeps none of it.
 - **Limits:** everything a visitor does that calls Deepgram or files into Box has a daily limit, and each Sprite has a monthly spend limit.
 
 Known limits:
