@@ -3155,7 +3155,7 @@ Message: `test(web): photograph every page`
 - Modify: `apps/web/src/ui/pages.css`
 - Test:   `apps/web/test/drive-thru-page.test.tsx`
 
-**Depends on:** Task shared:3, Task frontend-data:1, Task drive-thru:3, Task 1, Task 2, Task 3
+**Depends on:** Task shared:3, Task frontend-data:1, Task drive-thru:3, Task drive-thru:5, Task 1, Task 2, Task 3
 **Effort:** low
 **Provides:** `apps/web/src/public/drive-thru: DriveThruPage(): JSX.Element`
 **Requires:** `@jm/shared/ceremony: interface CeremonyView extends Ceremony { script: DotScript }`, `@jm/shared/ceremony: interface DotScript { source: "recorded" | "live" | "stock"; lines: Record<string, DotLine> }`, `apps/web/src/data/drive-thru: const MAX_CHARACTERS = 5000`, `apps/web/src/data/drive-thru: const MAX_LINES = 100`, `apps/web/src/data/drive-thru: const PROBLEMS: { readonly empty: "Both boxes need some text."; readonly too_long: "That's too long for the window: 5,000 characters and 100 lines a box." }`, `apps/web/src/data/drive-thru: const driveThruHost: (boxes: Boxes) => CeremonyHost`, `apps/web/src/data/drive-thru: const getLines: (boxes: Boxes) => Promise<DotScript>`, `apps/web/src/data/drive-thru: const openWindow: (boxes: Boxes) => Promise<DriveThruOpening>`, `apps/web/src/data/drive-thru: interface Boxes { older: string; newer: string }`, `apps/web/src/data/notices: const DRIVE_THRU_NOTICE: string`, `apps/web/src/public/app: const App: () => JSX.Element`, `apps/web/src/ui/art: Dot(props: { talking?: boolean; halo?: boolean; className?: string }): JSX.Element`, `apps/web/src/ui/ceremony: CeremonyStage(props: CeremonyProps): JSX.Element`, `apps/web/src/ui/parts: const Notice: (props: { children: ReactNode; tone?: "" | "bad" }) => JSX.Element`, `apps/web/src/ui/parts: const Plate: (props: { shape?: Shape; tone?: "" | "older" | "newer"; children: ReactNode }) => JSX.Element`, `apps/web/src/ui/parts: const WAVY = "wavy"`, `apps/web/src/ui/parts: useTitle(title: string): void`, `apps/web/test/weddings: viewOf(coupleId: string, id?: string): CeremonyView`
@@ -3232,12 +3232,17 @@ afterEach(() => {
 });
 
 describe("the drive-thru window", () => {
-  it("shows where the text goes before anything is sent, and won't send an empty box", async () => {
+  it("shows where the text goes before anything is sent, and won't send an empty box or a long one", async () => {
     const fetch = visit(() => new Response(), () => new Response());
     expect(screen.getByText(DRIVE_THRU_NOTICE)).toBeTruthy();
     paste("one line", "  ");
     await press("Marry them");
     expect(screen.getByRole("alert").textContent).toBe("Both boxes need some text.");
+    for (const long of ["x".repeat(5_001), "x\n".repeat(101)]) {
+      paste("one line", long);
+      await press("Marry them");
+      expect(screen.getByRole("alert").textContent).toContain("too long for the window");
+    }
     expect(fetch).not.toHaveBeenCalled();
   });
 
@@ -3296,6 +3301,7 @@ const SIDES = [
 ] as const;
 
 const lineCount = (text: string): number => text.split(/\r\n|\r|\n/u).filter((line) => line.trim() !== "").length;
+const tooLong = (text: string): boolean => text.length > MAX_CHARACTERS || lineCount(text) > MAX_LINES;
 
 /** The same ceremony for pasted text. Dot opens on stock lines, and her own replace them if they come in time. */
 function Married({ view, boxes, leave }: { view: CeremonyView; boxes: Boxes; leave: () => void }) {
@@ -3336,6 +3342,8 @@ export function DriveThruPage() {
   const submit = async (event: FormEvent): Promise<void> => {
     event.preventDefault();
     if (lineCount(boxes.older) === 0 || lineCount(boxes.newer) === 0) return setStatus("empty");
+    // Checked here too, because the server can't explain a very large paste. It only says it is unavailable.
+    if (tooLong(boxes.older) || tooLong(boxes.newer)) return setStatus("too_long");
     setStatus("checking");
     try {
       const opening = await openWindow(boxes);
@@ -3358,7 +3366,7 @@ export function DriveThruPage() {
       <form onSubmit={(event) => void submit(event)}>
         <div className="window-boxes">
           {SIDES.map(({ side, shape, label, hint }) => {
-            const over = boxes[side].length > MAX_CHARACTERS || lineCount(boxes[side]) > MAX_LINES;
+            const over = tooLong(boxes[side]);
             return (
               <label key={side} className="window-box">
                 <Plate shape={shape} tone={side}>

@@ -1718,6 +1718,7 @@
         "shared:3",
         "frontend-data:1",
         "drive-thru:3",
+        "drive-thru:5",
         "frontend-ui:1",
         "frontend-ui:2",
         "frontend-ui:3"
@@ -2511,6 +2512,38 @@
       "status": "pending"
     },
     {
+      "id": "drive-thru:5",
+      "subsystem": "drive-thru",
+      "title": "Say where pasted text goes",
+      "plan": "docs/superpowers/plans/2026-12-30-drive-thru.md",
+      "depends_on": [
+        "frontend-data:1",
+        "drive-thru:1"
+      ],
+      "effort": "low",
+      "model_tier": "standard",
+      "files": {
+        "create": [],
+        "modify": [
+          "apps/web/src/data/notices.ts",
+          "apps/chapel/src/drive-thru.ts"
+        ],
+        "test": [
+          "apps/web/test/notices.test.ts"
+        ]
+      },
+      "provides": [],
+      "requires": [],
+      "gate": {
+        "run": "npm run gate -- apps/web/test/notices.test.ts apps/chapel/test/drive-thru.test.ts",
+        "expect": "PASS"
+      },
+      "commit": "fix(web): say that Deepgram gets some pasted text",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
       "id": "drive-thru:4",
       "subsystem": "drive-thru",
       "title": "Put the drive-thru live",
@@ -2519,7 +2552,8 @@
         "release:8",
         "frontend-ui:7",
         "drive-thru:2",
-        "drive-thru:3"
+        "drive-thru:3",
+        "drive-thru:5"
       ],
       "effort": "medium",
       "model_tier": "top",

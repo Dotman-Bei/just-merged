@@ -798,13 +798,97 @@ The orchestrator re-runs the gate, checks that only the files listed above chang
 Message: `feat(web): add the drive-thru client`
 
 
+### Task 5: Say where pasted text goes
+
+**Files:**
+- Modify: `apps/web/src/data/notices.ts`
+- Modify: `apps/chapel/src/drive-thru.ts`
+- Test:   `apps/web/test/notices.test.ts`
+
+**Depends on:** Task frontend-data:1, Task 1
+**Effort:** low
+**Model tier:** standard
+
+The notice named only Google, but Deepgram gets some of the text too: Dot's live lines go there to be spoken and can quote it, and when a visitor answers aloud, the words that differ go along as hints. "We don't keep any of it ourselves" is a promise about this app only. The wording is spec §9.4, exactly. In `drive-thru.ts` only a comment changes. No exported name or signature changes.
+
+Run this before Task frontend-ui:6, which shows the notice, and before Task 4, which puts it live.
+
+- [ ] **Step 1: Write the failing test**
+
+`apps/web/test/notices.test.ts`:
+
+```ts
+import { describe, expect, it } from "vitest";
+import { DRIVE_THRU_NOTICE } from "../src/data/notices.ts";
+
+describe("the drive-thru notice", () => {
+  it("names both services that get the text, and promises only for this app", () => {
+    expect(DRIVE_THRU_NOTICE).toContain("Google's Gemini on its free tier, and Google may use it to improve its products.");
+    expect(DRIVE_THRU_NOTICE).toContain("Parts of it can also go to Deepgram, the voice service.");
+    expect(DRIVE_THRU_NOTICE).toContain("We don't keep any of it ourselves.");
+    expect(DRIVE_THRU_NOTICE).toContain("Please don't paste anything private.");
+  });
+});
+```
+
+- [ ] **Step 2: Run to confirm it fails**
+
+Run: `npm run gate -- apps/web/test/notices.test.ts apps/chapel/test/drive-thru.test.ts`
+Expected: FAIL — the notice doesn't mention Deepgram
+
+- [ ] **Step 3: Change `apps/web/src/data/notices.ts`**
+
+In `apps/web/src/data/notices.ts`:
+
+Replace
+
+```ts
+  "We don't keep it. Please don't paste anything private.";
+```
+
+with
+
+```ts
+  "Parts of it can also go to Deepgram, the voice service. We don't keep any of it ourselves. " +
+  "Please don't paste anything private.";
+```
+
+- [ ] **Step 4: Change `apps/chapel/src/drive-thru.ts`**
+
+In `apps/chapel/src/drive-thru.ts`:
+
+Replace
+
+```ts
+    // A stock question quotes the visitor's lines word for word, so it stays a caption. Dot never reads
+    // a stranger's own text aloud.
+```
+
+with
+
+```ts
+    // A stock question quotes the visitor's lines word for word, so it stays a caption. A line Gemini
+    // wrote is spoken, and may quote some of their words. DRIVE_THRU_NOTICE tells them Deepgram gets those.
+```
+
+- [ ] **Step 5: Run to confirm it passes**
+
+Run: `npm run gate -- apps/web/test/notices.test.ts apps/chapel/test/drive-thru.test.ts`
+Expected: PASS
+
+- [ ] **Step 6: Commit (kernel-performed — no agent runs this)**
+
+The orchestrator re-runs the gate, checks that only the files listed above changed, and commits them with this message.
+Message: `fix(web): say that Deepgram gets some pasted text`
+
+
 ### Task 4: Put the drive-thru live
 
 **Files:**
 - Modify: `README.md`
 - Modify: `docs/gates/live-check.md`
 
-**Depends on:** Task release:8, Task frontend-ui:7, Task 2, Task 3
+**Depends on:** Task release:8, Task frontend-ui:7, Task 2, Task 3, Task 5
 **Effort:** medium
 **Model tier:** top
 
@@ -821,7 +905,21 @@ On January 1, only before 16:00 WAT, and from 09:00 only with `npm run deploy --
 In `README.md`, under "What it does", add this line just before the one that starts with "**Safe by construction.**":
 
 ```markdown
-- **A drive-thru window.** Paste two versions of a text and get the same ceremony. Nothing you paste is kept or filed.
+- **A drive-thru window.** Paste two versions of a text and get the same ceremony. The chapel doesn't keep or file your text, but it does send it to Google and Deepgram: see "Your data" below.
+```
+
+Under "Prompts & safety":
+
+Replace
+
+```markdown
+- **Your data:** recordings go to Deepgram to be turned into text and are not kept.
+```
+
+with
+
+```markdown
+- **Your data:** recordings go to Deepgram to be turned into text and are not kept. Text pasted into the drive-thru goes to Gemini's free tier, and Google may use it to improve its products. Parts of it can also go to Deepgram, to voice Dot's lines and to help it recognize a spoken answer. The chapel itself keeps none of it.
 ```
 
 - [ ] **Step 3: Deploy and try it**

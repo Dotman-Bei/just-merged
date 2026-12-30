@@ -261,7 +261,7 @@ Choose a couple, start, skip a step, hold to speak, tap an answer, change an ans
 
 ### 9.4 Notices
 - **Recording notice:** wherever hold-to-speak appears (lobby ceremony, drive-thru ceremony, owner page), visible beside the control before the first press and for as long as the control is shown: "Your recording goes to Deepgram to be turned into text. We don't keep it. You can tap instead."
-- **Drive-thru notice,** beside the submit action: "Your text goes to Google's Gemini on its free tier, and Google may use it to improve its products. We don't keep it. Please don't paste anything private."
+- **Drive-thru notice,** beside the submit action: "Your text goes to Google's Gemini on its free tier, and Google may use it to improve its products. Parts of it can also go to Deepgram, the voice service. We don't keep any of it ourselves. Please don't paste anything private."
 - **Recorded label** on lobby lines, and **"These files and people are made up"** wherever the couples appear.
 
 ### 9.5 Needs
