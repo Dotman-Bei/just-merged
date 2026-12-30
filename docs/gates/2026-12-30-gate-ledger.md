@@ -48,9 +48,9 @@ Times are WAT.
 
 | # | Gate | Tier | Tools | What the user does | Risk | When | Status |
 |---|---|---|---|---|---|---|---|
-| C1 | First deploy, fill Box, record Dot's lines (`release:4`) | B | `npm run deploy`, `npm run job -- seed`, `npm run job -- rehearse`, `npm run live` | reads every line and listens to a few | Low. The chapel becomes public | n/a | **ran** 12-30: LIVE CHECK: PASS. Waits for the user to read the lines and listen |
+| C1 | First deploy, fill Box, record Dot's lines (`release:4`) | B | `npm run deploy`, `npm run job -- seed`, `npm run job -- rehearse`, `npm run live` | reads every line and listens to a few | Low. The chapel becomes public | n/a | **done** 12-30: LIVE CHECK: PASS; committed by the build session (be3ec69) |
 | C2 | Measure the cost (`release:5`) | A | Chrome (Usage page), `flyctl` | nothing | None. The two limits stay at $4 or less in total | 3 hours or more after C1 | pending |
-| C3 | Put the finished pages live (`release:6`) | B | `npm run deploy`, `npm run live` | tries it on a phone and a computer, with the microphone | Low | **by Thu Dec 31, 18:00** (cut gate) | pending |
+| C3 | Put the finished pages live (`release:6`) | B | `npm run deploy`, `npm run live` | tries it on a phone and a computer, with the microphone | Low | **by Thu Dec 31, 18:00** (cut gate) | **not finished**: deployed 12-30, and LIVE CHECK: PASS. The server has no record of a spoken answer, so the voice step has to be tried again |
 | C4 | Settle the gift swap couple (`release:7`) | B | Chrome, `npm run live -- settled` | signs in on the owner page, answers and pronounces | Low | Dec 31, after the 17:00 run | pending |
 | C5 | Drive-thru live (`drive-thru:4`), if not cut | B | `npm run deploy`, `npm run live` | tries it by voice | Low | before Jan 1, 16:00; from 09:00 that day the chapel only | pending |
 | C6 | Wedding column live (`wedding-column:2`), if not cut | A | `npm run deploy`, `npm run live` | nothing | Low, but it redeploys the registry | before Jan 1, 09:00 | pending |
@@ -86,3 +86,7 @@ Times are WAT.
 | 2026-12-30 13:40 | P8, P9 | The user said to mark both as passed and commit the report |
 | 2026-12-30 13:39 | C1 | The user said yes to the deploy, the seeding and the rehearsal. `npm run deploy` exited 0; the daily run is scheduled for 08:00 Pacific. `npm run job -- seed` added 26 files. `npm run job -- rehearse` ended with `fallbacks: 0` on the first try: 26 recordings, no stock line |
 | 2026-12-30 13:43 | C1 | `npm run live`: LIVE CHECK: PASS, and wedding No. 0001 was filed in 5.7 s. Build note 6: `flyctl` printed no errors. Both weak rows were also tested separately: on `chapel`, a call to the owner page was cut off while the clerk answered 200, and Box was refused for a missing label. Build note 7: the lines on the live page match the copies in `rehearsal/`. That folder and `live-check.md` are left for the build session to commit |
+| 2026-12-30 13:48 | C1 | One new take of cabin / reply-1-both, at the user's request. No other line or recording changed |
+| 2026-12-30 13:57 | C3 | The user named C3. `npm run deploy` exited 0 and served the same page files as before: the finished pages had been live since C1 |
+| 2026-12-30 14:12 | C3 | The user reported that all four hands-on steps passed on a phone and a computer. `npm run live`: LIVE CHECK: PASS, wedding No. 0003, and `flyctl` printed no errors |
+| 2026-12-30 14:15 | C3 | The Sprites' own counters show less: today they hold no spoken answer at all, and one filed wedding (No. 0002, 14:10) besides the two from the live checks. Tapping, finishing and filing are shown to work; speaking on the live page is not |
