@@ -21,9 +21,14 @@ One row per dispatch. The orchestrator re-runs every gate itself, compares each 
 | merge:4 | standard | sonnet | claude-sonnet-5-6 | high, high | first try, matches the plan | a36a390 |
 | shared:3 | standard | sonnet | claude-sonnet-5-6 | high, high | first try, matches the plan | 608ba80 |
 | merge:5 | standard | sonnet | claude-sonnet-5-6 | low, high | first try, matches the plan | 04e393e |
+| shared:4 | top | opus | claude-opus-5-6 | high, high | first try, matches the plan | 8d75fee |
+| registry:1 | top | opus | claude-opus-5-6 | high, high | first try, matches the plan | c837cac |
+| frontend-data:1 | standard | sonnet | claude-sonnet-5-6 | medium, high | first try, matches the plan | b40a4d4 |
+| chapel:1 | top | opus | claude-opus-5-6 | high, high | first try, matches the plan (note 4) | e013a15 |
 
 ## Notes
 
 1. A Box reply that succeeds but isn't JSON throws a plain `SyntaxError`, not a `ServiceError`. Left as planned: Box replies never carry a visitor's words.
 2. `readDocx` limits a file's packed size, not its unpacked size. Left as planned: it only reads files from the Box demo account. Visitors paste text and can't upload a file.
 3. If proof check 4 fails, up to 200 characters of raw output go into `docs/gates/connector-proof.md`. Read the report before committing it. If a `flyctl` command fails partway, the run stops without writing a report, so keep the console output.
+4. Vitest fails with "failed to find the runner" when the shell's folder starts with a lowercase `c:`. Change to the same folder with an uppercase `C:` and run it again.
