@@ -23,7 +23,7 @@ The form has no field for choosing a prize. We aim for the Grand Prize, the Ugli
 >
 > The merge is plain code, so no model can lose or change a line. Gemini writes what the Reverend Dot Docx says, Deepgram gives her a voice and ears, and an automation runs the morning weddings at 08:00 Pacific.
 >
-> TBD-post-build:scheduled-run
+> On December 30 the scheduled run married the holiday shopping list couple by itself: No. 0007, filed at 8:01 AM Pacific. It left the gift swap couple, whose files disagree on how much to spend, waiting for the owner.
 >
 > See what the agent filed, view only: https://app.box.com/s/c43vawntrs1qisocvedejtpaq81q1ron
 >
@@ -35,7 +35,7 @@ The form has no field for choosing a prize. We aim for the Grand Prize, the Ugli
 |---|---|
 | live-url | release plan, Task 4 |
 | box-folder | connector proof, check 7 (`BOX_FOLDER_LINK`) |
-| scheduled-run | release plan, Task 10. If the run worked: "The January 1 run married the New Year's brunch couple with nobody at the keyboard: No. NNNN, filed at H:MM AM Pacific." If it didn't, delete the line and claim nothing. |
+| scheduled-run | `docs/gates/scheduled-run.md`: the December 30 run, which replaced the planned January 1 check |
 | post-url | release plan, Task 12 |
 
 Submitted: not yet
