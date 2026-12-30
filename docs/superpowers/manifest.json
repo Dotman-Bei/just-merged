@@ -56,7 +56,7 @@
       "commit": "chore: set up the workspace",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "scaffold-proof:2",
@@ -106,7 +106,7 @@
       "commit": "feat: add the Gemini, Deepgram and Box clients",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "scaffold-proof:3",
@@ -162,7 +162,7 @@
       "commit": "feat: script the two Sprites, their limits and the one grant",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "scaffold-proof:4",
@@ -228,7 +228,7 @@
       "commit": "feat: add the connector proof",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "scaffold-proof:5",
@@ -255,7 +255,7 @@
       "human_gate": true,
       "gate_profile": "account",
       "allow_empty": true,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "scaffold-proof:6",
@@ -285,7 +285,7 @@
       "human_gate": true,
       "gate_profile": "deploy",
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "scaffold-proof:7",
@@ -315,7 +315,7 @@
       "commit": "fix: opt out of training on every Deepgram request",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "merge:1",
@@ -369,7 +369,7 @@
       "commit": "feat(merge): split lines into comparable words",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "merge:2",
@@ -411,7 +411,7 @@
       "commit": "feat(merge): match lines and find objections",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "merge:3",
@@ -450,7 +450,7 @@
       "commit": "feat(merge): read and write Word files",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "merge:4",
@@ -510,7 +510,7 @@
       "commit": "feat(merge): build the merged file and recount every line",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "merge:5",
@@ -554,7 +554,7 @@
       "commit": "feat(content): add the thirteen fictional couples",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "shared:1",
@@ -592,7 +592,7 @@
       "commit": "feat(shared): keep daily limits on disk",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "shared:2",
@@ -635,7 +635,7 @@
       "commit": "feat(shared): match a spoken answer to a line",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "shared:3",
@@ -704,7 +704,7 @@
       "commit": "feat(shared): write, check and record Dot's lines",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "shared:4",
@@ -785,7 +785,7 @@
       "commit": "feat(shared): validate answers and define the network types",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "registry:1",
@@ -877,7 +877,7 @@
       "commit": "feat(registry): file visitors' weddings from the originals",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "registry:2",
@@ -962,7 +962,7 @@
       "commit": "feat(registry): marry booked couples and let the owner settle the rest",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "chapel:1",
@@ -1054,7 +1054,7 @@
       "commit": "feat(chapel): run lobby weddings and ask for them to be filed",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "chapel:2",
@@ -1104,7 +1104,7 @@
       "commit": "test: prove both Sprites build identical files",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "frontend-data:1",
@@ -1189,7 +1189,7 @@
       "commit": "feat(web): add API clients and the ceremony's state",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "frontend-data:2",
@@ -1255,7 +1255,7 @@
       "commit": "feat(web): add hooks for the ceremony, recording and sound",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "frontend-data:3",
@@ -1295,7 +1295,7 @@
       "commit": "feat(web): build the public and owner pages separately",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "frontend-ui:1",
@@ -1350,7 +1350,7 @@
       "commit": "feat(web): add the chapel look",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "frontend-ui:2",
@@ -1441,7 +1441,7 @@
       "commit": "feat(web): stage the ceremony",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "frontend-ui:3",
@@ -1525,7 +1525,7 @@
       "commit": "feat(web): open the lobby and the registry",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "frontend-ui:4",
@@ -1584,7 +1584,7 @@
       "commit": "feat(web): open the back office",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "frontend-ui:8",
@@ -1633,7 +1633,7 @@
       "commit": "fix(web): fit an objection in one window",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "frontend-ui:5",
@@ -1707,7 +1707,7 @@
       "commit": "test(web): photograph every page",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "frontend-ui:6",
@@ -1881,7 +1881,7 @@
       "commit": "feat: assemble and build both servers",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "release:2",
@@ -1938,7 +1938,7 @@
       "commit": "feat: run both servers locally with a pretend Box",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "release:3",
@@ -2009,7 +2009,7 @@
       "commit": "feat: script the deploy, the jobs and the live checks",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "release:4",
@@ -2191,7 +2191,7 @@
       "commit": "docs: write the README",
       "human_gate": false,
       "allow_empty": false,
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": "release:9",

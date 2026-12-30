@@ -39,6 +39,8 @@ One row per dispatch. The orchestrator re-runs every gate itself, compares each 
 | scaffold-proof:7 | standard | sonnet | claude-sonnet-5-6 | low, high | first try, matches the plan (note 10) | adbb7e6 |
 | frontend-ui:8 | standard | sonnet | claude-sonnet-5-6 | low, high | first try, matches the plan (notes 12 and 13) | 112d107 |
 | frontend-ui:5 | top | opus | claude-opus-5-6 | medium, medium | second run: the first stopped, correctly, on a layout fault (note 12) | 116d976 |
+| scaffold-proof:5 | human gate | - | - | - | passed: gates P1 to P6 in the gate ledger | none, no files |
+| scaffold-proof:6 | human gate | - | - | - | passed: gates P7 to P9; `npm run proof -- check` run again by the orchestrator | f094527 |
 
 ## Notes
 
