@@ -120,3 +120,4 @@ What is real and what is made: the ceremony, the spoken answer's recognition, th
 | 2026-12-30 | scripted | demo-studio |
 | 2026-12-30 | superseded-edit (the whole script rewritten from scratch at the user's request: new story order, shot list, narration and length; the earlier script was never approved, and the video made from it is kept but not reused) | demo-studio |
 | 2026-12-30 | scripted | demo-studio |
+| 2026-12-30 | approved (the script as written, Dot's blood test joke kept) | user |
