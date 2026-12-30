@@ -2431,6 +2431,7 @@
       "plan": "docs/superpowers/plans/2026-12-30-drive-thru.md",
       "depends_on": [
         "release:8",
+        "frontend-ui:7",
         "drive-thru:2",
         "drive-thru:3"
       ],

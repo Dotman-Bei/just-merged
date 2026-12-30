@@ -11,7 +11,7 @@ Notes for whoever runs this plan:
 
 - Spec §9. The look is decided in `docs/design/frontend-reference.md`. The code below is that look, finished; copy it as it is, including the words.
 - No page task is needed for the wedding column. The registry page already shows an announcement when there is one, and leaves no gap when there isn’t.
-- **`drive-thru:4` must wait for Task 7.** That plan doesn’t say so, because it was written before this one. Without Task 6 there is no window to put live.
+- `drive-thru:4` waits for Task 7, because without Task 6 there is no window to put live.
 - In the pretend chapel, hold-to-speak always hears "the newer one", which settles nothing. Task 5 answers in its place, to show what a settled answer looks like.
 - To see the pages by hand, run `npm run local` and open <http://localhost:5180> and <http://localhost:5190>. Stop it before running a task’s `npm run shots`.
 

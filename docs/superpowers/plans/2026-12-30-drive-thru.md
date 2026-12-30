@@ -804,7 +804,7 @@ Message: `feat(web): add the drive-thru client`
 - Modify: `README.md`
 - Modify: `docs/gates/live-check.md`
 
-**Depends on:** Task release:8, Task 2, Task 3
+**Depends on:** Task release:8, Task frontend-ui:7, Task 2, Task 3
 **Effort:** medium
 **Model tier:** top
 
