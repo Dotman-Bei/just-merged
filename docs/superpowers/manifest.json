@@ -1710,6 +1710,69 @@
       "status": "done"
     },
     {
+      "id": "frontend-ui:9",
+      "subsystem": "frontend-ui",
+      "title": "Keep hold-to-speak in sight on a phone",
+      "plan": "docs/superpowers/plans/2026-12-30-frontend-ui.md",
+      "depends_on": [
+        "frontend-ui:5",
+        "frontend-ui:8"
+      ],
+      "effort": "low",
+      "model_tier": "standard",
+      "files": {
+        "create": [],
+        "modify": [
+          "scripts/fits.ts",
+          "scripts/shots.ts",
+          "apps/web/src/ui/ceremony.css",
+          "docs/design/build/lobby-desktop.png",
+          "docs/design/build/lobby-mobile.png",
+          "docs/design/build/lost-desktop.png",
+          "docs/design/build/lost-mobile.png",
+          "docs/design/build/wedding-door-desktop.png",
+          "docs/design/build/wedding-door-mobile.png",
+          "docs/design/build/wedding-blood-test-desktop.png",
+          "docs/design/build/wedding-blood-test-mobile.png",
+          "docs/design/build/wedding-vows-desktop.png",
+          "docs/design/build/wedding-vows-mobile.png",
+          "docs/design/build/wedding-objection-desktop.png",
+          "docs/design/build/wedding-objection-mobile.png",
+          "docs/design/build/wedding-listening-desktop.png",
+          "docs/design/build/wedding-listening-mobile.png",
+          "docs/design/build/wedding-heard-desktop.png",
+          "docs/design/build/wedding-heard-mobile.png",
+          "docs/design/build/wedding-last-call-desktop.png",
+          "docs/design/build/wedding-last-call-mobile.png",
+          "docs/design/build/wedding-married-desktop.png",
+          "docs/design/build/wedding-married-mobile.png",
+          "docs/design/build/wedding-refused-desktop.png",
+          "docs/design/build/wedding-refused-mobile.png",
+          "docs/design/build/registry-desktop.png",
+          "docs/design/build/registry-mobile.png",
+          "docs/design/build/certificate-desktop.png",
+          "docs/design/build/certificate-mobile.png",
+          "docs/design/build/owner-desktop.png",
+          "docs/design/build/owner-mobile.png",
+          "docs/design/build/owner-wedding-desktop.png",
+          "docs/design/build/owner-wedding-mobile.png"
+        ],
+        "test": []
+      },
+      "provides": [
+        "scripts/fits: offPhone(page: Page): Promise<string[]>"
+      ],
+      "requires": [],
+      "gate": {
+        "run": "npm run fits",
+        "expect": "FITS: PASS"
+      },
+      "commit": "fix(web): keep hold-to-speak in sight on a phone",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
       "id": "frontend-ui:6",
       "subsystem": "frontend-ui",
       "title": "The drive-thru page",
@@ -1777,6 +1840,7 @@
       "depends_on": [
         "drive-thru:2",
         "frontend-ui:5",
+        "frontend-ui:9",
         "frontend-ui:6"
       ],
       "effort": "low",

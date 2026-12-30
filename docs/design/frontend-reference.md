@@ -45,7 +45,7 @@ Everything sits in one full-width column with a 3px rule down each side of the w
 1. Strip and navigation, as above.
 2. Step bar: five equal ruled cells and Mute. The current step is black, finished ones white. On a phone the others shrink to their numbers.
 3. Stage: Dot's line as the pull-quote, centred, with Dot leaning in from the bottom right.
-4. Booth: one thing at a time. For an objection that is a `1fr auto 1fr` row (older line, Keep both, newer line), a rule, then the hold-to-speak starburst with its notice beside it and the next button on the right. All of it fits in 1440 by 900.
+4. Booth: one thing at a time. For an objection that is a `1fr auto 1fr` row (older line, Keep both, newer line), a rule, then the hold-to-speak starburst with its notice beside it and the next button on the right. All of it fits in 1440 by 900. On a phone the older line, the newer line and Keep both stack, and the hold-to-speak row stays at the bottom of the window, whole, with its notice, at 390 by 660 and up.
 
 ## Navigation
 

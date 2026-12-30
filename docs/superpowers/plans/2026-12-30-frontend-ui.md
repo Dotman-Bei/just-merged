@@ -2,7 +2,7 @@
 
 **Goal:** Give the chapel its look: every page in the Frontend contract, on a phone and on a computer.
 **Architecture:** One stylesheet of tokens and parts, and one ceremony component shared by the lobby, the owner and the drive-thru. Pages only fetch, choose words and arrange parts. All data, state, recording and sound come from the `frontend-data` plan.
-**Tech Stack:** React 19.3.1, React Router 8.5.5, Vite 8.4.6, TypeScript 7.1.2, Vitest 5.1.2, happy-dom 21.0.4, @testing-library/react 16.3.3, playwright-core 1.66.1 (Tasks 5, 7 and 8 only)
+**Tech Stack:** React 19.3.1, React Router 8.5.5, Vite 8.4.6, TypeScript 7.1.2, Vitest 5.1.2, happy-dom 21.0.4, @testing-library/react 16.3.3, playwright-core 1.66.1 (Tasks 5 and 7 to 9 only)
 **Source spec:** docs/superpowers/specs/2026-12-30-just-merged-design.md
 
 > **Cut gate: Thursday, December 31, 18:00 WAT.** Tasks 1 to 5 and 8 are the lobby wedding, the registry and the owner’s pages, and `release:6` waits for them. Tasks 6 and 7 belong to the drive-thru: cut them with that plan.
@@ -15,6 +15,7 @@ Notes for whoever runs this plan:
 - In the pretend chapel, hold-to-speak always hears "the newer one", which settles nothing. Task 5 answers in its place, to show what a settled answer looks like.
 - To see the pages by hand, run `npm run local` and open <http://localhost:5180> and <http://localhost:5190>. Stop it before running `npm run fits` or `npm run shots`.
 - Task 8 was added after Tasks 1 to 4 were built, and Task 5 waits for it. That is why it sits before Task 5 and changes the stylesheet from Task 2.
+- Task 9 was added after the pages went live. The live site needs another `npm run deploy` once it is built. Task 7 waits for it.
 
 `Task N` means a task in this file. `Task merge:4` means Task 4 of the `merge` plan, by its manifest ID. All code below has been run: each task was built in order on top of the plans it needs, and its gate failed before the change and passed after it.
 
@@ -3146,6 +3147,332 @@ The orchestrator re-runs the gate, checks that only the files listed above chang
 Message: `test(web): photograph every page`
 
 
+### Task 9: Keep hold-to-speak in sight on a phone
+
+**Files:**
+- Modify: `scripts/fits.ts`
+- Modify: `scripts/shots.ts`
+- Modify: `apps/web/src/ui/ceremony.css`
+- Modify: `docs/design/build/lobby-desktop.png`
+- Modify: `docs/design/build/lobby-mobile.png`
+- Modify: `docs/design/build/lost-desktop.png`
+- Modify: `docs/design/build/lost-mobile.png`
+- Modify: `docs/design/build/wedding-door-desktop.png`
+- Modify: `docs/design/build/wedding-door-mobile.png`
+- Modify: `docs/design/build/wedding-blood-test-desktop.png`
+- Modify: `docs/design/build/wedding-blood-test-mobile.png`
+- Modify: `docs/design/build/wedding-vows-desktop.png`
+- Modify: `docs/design/build/wedding-vows-mobile.png`
+- Modify: `docs/design/build/wedding-objection-desktop.png`
+- Modify: `docs/design/build/wedding-objection-mobile.png`
+- Modify: `docs/design/build/wedding-listening-desktop.png`
+- Modify: `docs/design/build/wedding-listening-mobile.png`
+- Modify: `docs/design/build/wedding-heard-desktop.png`
+- Modify: `docs/design/build/wedding-heard-mobile.png`
+- Modify: `docs/design/build/wedding-last-call-desktop.png`
+- Modify: `docs/design/build/wedding-last-call-mobile.png`
+- Modify: `docs/design/build/wedding-married-desktop.png`
+- Modify: `docs/design/build/wedding-married-mobile.png`
+- Modify: `docs/design/build/wedding-refused-desktop.png`
+- Modify: `docs/design/build/wedding-refused-mobile.png`
+- Modify: `docs/design/build/registry-desktop.png`
+- Modify: `docs/design/build/registry-mobile.png`
+- Modify: `docs/design/build/certificate-desktop.png`
+- Modify: `docs/design/build/certificate-mobile.png`
+- Modify: `docs/design/build/owner-desktop.png`
+- Modify: `docs/design/build/owner-mobile.png`
+- Modify: `docs/design/build/owner-wedding-desktop.png`
+- Modify: `docs/design/build/owner-wedding-mobile.png`
+
+**Depends on:** Task 5, Task 8
+**Effort:** low
+**Model tier:** standard
+**Provides:** `scripts/fits: offPhone(page: Page): Promise<string[]>`
+
+Visual source: docs/design/frontend-reference.md. Build to it exactly; do not restyle.
+
+On the live site the starburst ran from 748 to 896 pixels down: out of sight in a 390 by 660 window, and cut off at 390 by 844. Task 8 only measured the wide window. Now, on a phone, the ruled row with hold-to-speak and its notice sticks to the bottom of the window for as long as an objection is on screen, and the parts above it sit closer together. The next button joins that row once there is an answer. The lobby, the owner’s pages and the drive-thru share this ceremony, so one change covers all of them.
+
+`npm run fits` now also opens both of those windows and checks that the button and the notice are whole and uncovered: before the first press, while listening, and after every answer. It does so with stock lines, and with the longest lines Dot may speak, pasted paragraphs and a long answer. `npm run shots` checks both sizes too, so Task 7 covers the drive-thru. `npm run fits` takes about a minute. Both need Google Chrome, and ports 5180 and 5190 free. Don’t run them beside each other or the test suite.
+
+- [ ] **Step 1: Change `scripts/fits.ts`**
+
+In `scripts/fits.ts`:
+
+Replace
+
+```ts
+export type Size = keyof typeof SIZES;
+```
+
+with
+
+```ts
+export type Size = keyof typeof SIZES;
+/** Phones as people hold them: with the browser's bars showing, and without. */
+const PHONES = { "short phone": { width: 390, height: 660 }, "tall phone": { width: 390, height: 844 } } as const;
+const WINDOWS = { ...SIZES, ...PHONES };
+type Window = keyof typeof WINDOWS;
+```
+
+Replace
+
+```ts
+export const tooWide = (page
+```
+
+with
+
+```ts
+/** Whether hold-to-speak and its notice are whole and uncovered, where the page is now and at its top. */
+const outOfSight = (page: Page): Promise<string[]> =>
+  page.evaluate(() => {
+    const wrong: string[] = [];
+    const now = scrollY;
+    for (const at of [now, 0]) {
+      scrollTo(0, at);
+      for (const [part, selector] of [["hold-to-speak", ".speak-button"], ["the recording notice", ".speak-notice"]] as const) {
+        const element = document.querySelector(selector);
+        const { top = Infinity, bottom = Infinity, left = 0, width = 0 } = element?.getBoundingClientRect() ?? {};
+        const covered = [top + 3, bottom - 3].some((y) => !element?.contains(document.elementFromPoint(left + width / 2, y)));
+        if (top < 0 || bottom > innerHeight || covered) {
+          wrong.push(`${part} runs from ${Math.round(top)}px to ${Math.round(bottom)}px, scrolled to ${Math.round(at)}px in a window ${innerHeight}px high`);
+        }
+      }
+    }
+    scrollTo(0, now);
+    return wrong;
+  });
+
+/** The same, in a window the size of each phone. */
+export async function offPhone(page: Page): Promise<string[]> {
+  const was = page.viewportSize();
+  const wrong: string[] = [];
+  for (const phone of Object.values(PHONES)) {
+    await page.setViewportSize(phone);
+    wrong.push(...(await outOfSight(page)));
+  }
+  if (was) await page.setViewportSize(was);
+  return wrong;
+}
+
+export const tooWide = (page
+```
+
+Replace
+
+```ts
+/** The fewest pixels between
+```
+
+with
+
+```ts
+/** The longest a visitor could make things on a phone: a pasted paragraph on each side, and six seconds of fast talking. */
+const PASTED = GOSSIP.repeat(3);
+const TALK = { heard: "well I think the first one is right but then again my cousin said the other one and she is never wrong about dinner so I really could not tell you", choice: null };
+
+/** The fewest pixels between
+```
+
+Replace
+
+```ts
+browser: Browser, size: Size, url
+```
+
+with
+
+```ts
+browser: Browser, size: Window, url
+```
+
+Replace
+
+```ts
+viewport: SIZES[size], reduced
+```
+
+with
+
+```ts
+viewport: WINDOWS[size], reduced
+```
+
+Replace
+
+```ts
+    if (size === "mobile" || !when.startsWith("objection")) return;
+```
+
+with
+
+```ts
+    if (!when.startsWith("objection")) return;
+    if (size !== "desktop") return void (await outOfSight(page)).forEach((part) => wrong(`${when}: ${part}`));
+```
+
+Replace
+
+```ts
+line.text = spoken(line.text, length);
+    await route.fulfill({ response, json: view });
+  });
+```
+
+with
+
+```ts
+line.text = spoken(line.text, length);
+    if (longest) for (const objection of view.objections) Object.assign(objection, { olderText: objection.olderText + PASTED, newerText: objection.newerText + PASTED });
+    await route.fulfill({ response, json: view });
+  });
+  if (longest) await context.route("**/api/answer*", (route) => route.fulfill({ json: TALK }));
+```
+
+Replace
+
+```ts
+  const press = (name: string | RegExp): Promise<void> => page.getBy
+```
+
+with
+
+```ts
+  const longest = size in PHONES && length === MAX_LINE;
+  const press = (name: string | RegExp): Promise<void> => page.getBy
+```
+
+Replace
+
+```ts
+    await press("Any objections?");
+    await page.getByRole
+```
+
+with
+
+```ts
+    await press("Any objections?");
+    await page.locator(".speak-notice").waitFor();
+    await look("objection 1, before the first press");
+    await page.getByRole
+```
+
+Replace
+
+```ts
+      await Promise.all((Object.keys(SIZES) as Size[]).flatMap(
+```
+
+with
+
+```ts
+      const sizes = (Object.keys(WINDOWS) as Window[]).filter((size) => size in SIZES || length === 0 || length === MAX_LINE);
+      await Promise.all(sizes.flatMap(
+```
+
+- [ ] **Step 2: Run to confirm it fails**
+
+Run: `npm run fits`
+Expected: FAIL — it lists every place the control is out of sight, such as “hold-to-speak runs from 748px to 896px, scrolled to 147px in a window 844px high”, and ends with “FITS: FAIL”
+
+- [ ] **Step 3: Change `apps/web/src/ui/ceremony.css`**
+
+In `apps/web/src/ui/ceremony.css`:
+
+Replace
+
+```css
+  .just-merged { width: 70vw; }
+}
+```
+
+with
+
+```css
+  .just-merged { width: 70vw; }
+}
+
+/* On a phone, hold-to-speak and its notice stay at the bottom of the window through an objection, however long the lines are. */
+@media (max-width: 760px) and (min-height: 560px) {
+  html:has(.answer) { scroll-padding-bottom: 240px; }
+  .ceremony:has(.answer) .stage { gap: 10px; min-height: 0; padding-block: 24px 58px; }
+  .ceremony:has(.answer) .dot-says { gap: 12px; }
+  .ceremony:has(.answer) .stage-dot { bottom: -10px; width: 84px; }
+  .ceremony:has(.answer) .booth { display: contents; }
+  .ceremony:has(.answer) .choices { gap: 10px; margin: 14px var(--edge) 28px; }
+  .ceremony:has(.answer) :is(.choice-older, .choice-newer) { gap: 6px; padding: 14px 32px; }
+  .answer { position: sticky; bottom: 0; z-index: 2; gap: 10px; margin: 0; padding: 12px var(--edge); background: var(--yellow); }
+  .answer > .wavy:disabled { display: none; }
+  .speak { align-items: center; gap: 14px; }
+  .speak-button { width: 136px; }
+  .speak-words .big { font-size: 17px; }
+  .speak-notice { margin-top: 6px; font-size: 14px; line-height: 1.3; }
+}
+```
+
+- [ ] **Step 4: Change `scripts/shots.ts`**
+
+The next button is hidden on a phone until there is an answer, so the walk now goes on for as long as there is an objection.
+
+In `scripts/shots.ts`:
+
+Replace
+
+```ts
+import { CHAPEL, inChrome, OWNER, type Size,
+```
+
+with
+
+```ts
+import { CHAPEL, inChrome, offPhone, OWNER, type Size,
+```
+
+Replace
+
+```ts
+        if (size === "desktop" && (await page.locator(".speak-button").isVisible())) {
+          for (const low of await tooLow(page)) problems
+```
+
+with
+
+```ts
+        if (await page.locator(".speak-button").isVisible()) {
+          for (const low of await (size === "desktop" ? tooLow(page) : offPhone(page))) problems
+```
+
+Replace
+
+```ts
+  while (await page.getByRole("button", { name: /^Next objection|^That settles it/ }).isVisible()) {
+```
+
+with
+
+```ts
+  while (await page.locator(".answer").isVisible()) {
+```
+
+- [ ] **Step 5: Take the pictures again**
+
+Run `npm run shots`. It must end with `SHOTS: PASS`. It writes every picture listed above again, and it is fine if some come out the same.
+
+Look at `wedding-objection-mobile.png`, `wedding-listening-mobile.png` and `wedding-heard-mobile.png` in `docs/design/build/`. No words may be cut off or overlap, and the notice must sit beside the starburst. Pictures show the whole page, so the row sits under “Keep both” in them. If a picture is wrong, stop and report `BLOCKED` with its file name and what is wrong with it.
+
+- [ ] **Step 6: Run to confirm it passes**
+
+Run: `npm run fits`
+Expected: FITS: PASS
+
+- [ ] **Step 7: Commit (kernel-performed — no agent runs this)**
+
+The orchestrator re-runs the gate, checks that only the files listed above changed, and commits them with this message.
+Message: `fix(web): keep hold-to-speak in sight on a phone`
+
+
 ### Task 6: The drive-thru page
 
 **Files:**
@@ -3534,7 +3861,7 @@ Message: `feat(web): add the drive-thru window`
 - Create: `docs/design/build/drive-thru-married-mobile.png`
 - Modify: `scripts/shots.ts`
 
-**Depends on:** Task drive-thru:2, Task 5, Task 6
+**Depends on:** Task drive-thru:2, Task 5, Task 9, Task 6
 **Effort:** low
 **Model tier:** top
 
