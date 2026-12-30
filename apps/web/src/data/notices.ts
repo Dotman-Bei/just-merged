@@ -4,7 +4,8 @@ export const RECORDING_NOTICE =
 
 export const DRIVE_THRU_NOTICE =
   "Your text goes to Google's Gemini on its free tier, and Google may use it to improve its products. " +
-  "We don't keep it. Please don't paste anything private.";
+  "Parts of it can also go to Deepgram, the voice service. We don't keep any of it ourselves. " +
+  "Please don't paste anything private.";
 
 export const FICTION_NOTICE = "These files and people are made up.";
 

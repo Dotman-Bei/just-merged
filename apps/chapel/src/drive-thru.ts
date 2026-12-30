@@ -82,8 +82,8 @@ export function addDriveThru(app: Hono, tools: DriveThruTools): void {
       tools.writer,
       { takes: 1, timeoutMs: 8_000 },
     );
-    // A stock question quotes the visitor's lines word for word, so it stays a caption. Dot never reads
-    // a stranger's own text aloud.
+    // A stock question quotes the visitor's lines word for word, so it stays a caption. A line Gemini
+    // wrote is spoken, and may quote some of their words. DRIVE_THRU_NOTICE tells them Deepgram gets those.
     const spoken = Object.entries(withinBreath(ceremony, written.lines)).filter(
       ([slot]) => !(slot.startsWith("objection-") && written.stock.includes(slot)),
     );
