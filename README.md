@@ -51,8 +51,8 @@ You have `FINAL.docx` and `FINAL (1).docx`, and they disagree. The Reverend Dot 
 <td width="50%" valign="top"><img src="docs/screens/speak-now.webp" alt="Objection 1 of 3: the older file says dinner is at 6:00 pm and the newer says 7:30 pm, with buttons to keep either or both, and Hold to speak"><br><b>Speak now.</b> Tap an answer or say it.</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="docs/screens/just-merged.webp" alt="Dot says I now pronounce you one file, above the Just Merged badge, download buttons and a red FILED stamp"><br><b>Just merged.</b>*</td>
-<td width="50%" valign="top"><img src="docs/screens/certificate.webp" alt="Certificate of Merger: 10 older lines, 11 newer, 12 merged, with the turned-down lines struck through"><br><b>The certificate.</b> Every line accounted for.*</td>
+<td width="50%" valign="top"><img src="docs/screens/just-merged.webp" alt="A red FILED stamp, No. 0010, Dec 30, 2026, 2:08 PM PST, beside the words It's on file: both papers are in the agent's Box folder"><br><b>Just merged.</b> No. 0010, on file in Box.</td>
+<td width="50%" valign="top"><img src="docs/screens/certificate.webp" alt="Certificate of Merger for Shopping list.docx and Shopping list (Priya).docx, stamped FILED No. 0007, Dec 30, 2026, 8:01 AM PST: 6 older lines, 7 newer, 8 merged"><br><b>The certificate.</b> No. 0007, married by the agent on its own.</td>
 </tr>
 <tr>
 <td width="50%" valign="top"><img src="docs/screens/registry.webp" alt="The registry: two married, none waiting, with a society-page notice for each couple"><br><b>The Registry.</b> Who got married, and who settled it.</td>
@@ -64,7 +64,7 @@ You have `FINAL.docx` and `FINAL (1).docx`, and they disagree. The Reverend Dot 
 </tr>
 </table>
 
-\* From the local version, where Box is simulated, so its stamp numbers and dates are not real filings. The other pictures are of the live app.
+\* From the local version, where Box is simulated, so its dates are not real. The other pictures show the live app, and "Just merged" is a frame from the demo video.
 
 ## Quickstart
 
